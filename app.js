@@ -9211,15 +9211,19 @@ function renderTagChips() {
 
 // Server-side admin action wrapper — uses Cloudflare Worker API
 async function adminAction(action, data = {}) {
-  const password = localStorage.getItem('adminPassword') || '';
   const response = await fetch('/api/admin', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'same-origin',
-    body: JSON.stringify({ action, password, ...data })
+    body: JSON.stringify({ action, ...data })
   });
   if (!response.ok) {
-    const err = await response.json();
+    const err = await response.json().catch(() => ({}));
+    if (response.status === 401 && action !== 'login') {
+      localStorage.removeItem('adminLoggedIn');
+      localStorage.removeItem('adminPassword');
+      renderAdminLogin(document.getElementById('app-view'));
+    }
     throw new Error(err.error || 'Unauthorized');
   }
   return response.json();
@@ -9377,10 +9381,15 @@ function renderPostEditorView() {
   </form>
 </div>`;
 
+  function safeParse(val) {
+    if (typeof val !== 'string') return val;
+    try { return JSON.parse(val); } catch { return val; }
+  }
+
   if (post) {
-    const postTitle = typeof post.title === 'string' ? JSON.parse(post.title) : post.title;
-    const postExcerpt = typeof post.excerpt === 'string' ? JSON.parse(post.excerpt) : post.excerpt;
-    const postContent = typeof post.content === 'string' ? JSON.parse(post.content) : post.content;
+    const postTitle = safeParse(post.title);
+    const postExcerpt = safeParse(post.excerpt);
+    const postContent = safeParse(post.content);
     document.getElementById('post-title-en').value = postTitle?.en || '';
     document.getElementById('post-title-my').value = postTitle?.my || '';
     document.getElementById('post-slug').value = post.slug || '';
@@ -9621,7 +9630,6 @@ function renderAdminLogin(appView) {
 
       if (result.success) {
         localStorage.setItem('adminLoggedIn', 'true');
-        localStorage.setItem('adminPassword', pw);
         renderAdminDashboard(document.getElementById('app-view'));
       } else {
         const err = document.getElementById('login-error');
@@ -10015,12 +10023,17 @@ function renderAdminPostsList(container, posts) {
 
 
 
+  function safeParse(val) {
+    if (typeof val !== 'string') return val;
+    try { return JSON.parse(val); } catch { return val; }
+  }
+
   container.innerHTML = posts.map(post => {
 
-    const parsedTitle = typeof post.title === 'string' ? JSON.parse(post.title) : post.title;
+    const parsedTitle = safeParse(post.title);
     const title = typeof parsedTitle === 'object' ? (parsedTitle.en || parsedTitle.my || 'Untitled') : post.title;
 
-    const parsedExcerpt = typeof post.excerpt === 'string' ? JSON.parse(post.excerpt) : post.excerpt;
+    const parsedExcerpt = safeParse(post.excerpt);
     const excerpt = typeof parsedExcerpt === 'object' ? (parsedExcerpt.en || parsedExcerpt.my || '') : (post.excerpt || '');
 
     const date = post.publishDate || post.created_at || '';

@@ -57,11 +57,11 @@ Backend uses Cloudflare Workers + D1. The D1 database `asasjepun-db` is already 
 
 ### Setting Up Admin Password
 
-Passwords are hashed with bcrypt. To set your admin password:
+Passwords are hashed with SHA-256 (Web Crypto, unsalted). To set your admin password:
 
-1. Generate a bcrypt hash locally (requires Node.js):
+1. Generate the hash locally (requires Node.js):
 ```bash
-node -e "const bcrypt = require('bcryptjs'); console.log(bcrypt.hashSync('YOUR_PASSWORD', 10))"
+node -e "const c=require('crypto'); console.log(c.createHash('sha256').update('YOUR_PASSWORD').digest('hex'))"
 ```
 
 2. Update the D1 database with the generated hash:
