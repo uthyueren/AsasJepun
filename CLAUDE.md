@@ -18,7 +18,7 @@ Interactive Japanese learning website for Malaysian beginners, featuring Hiragan
 |---|---|
 | `index.html` | Main and only entry point |
 
-All share the same `app.js`, `kana-data.js`, `content.js`, `siteText.js`, `supabase.js`, and `styles.css`.
+All share the same `app.js`, `kana-data.js`, `content.js`, `siteText.js`, and `styles.css`. Backend is Cloudflare Workers + D1.
 
 ### Source Files
 
@@ -95,6 +95,6 @@ npm run preview  # Preview production build
 - Canvas drawing state (for Kanji modal) is module-level (`isDrawing`, `lastX`, `lastY`, `ctx`) — not part of `state`
 - Grammar "mark as learned" persists per grammar slug to `localStorage`
 - `renderFuriganaSentence()` in `app.js` has a hardcoded mapping for N5 example sentences — adding new grammar examples requires updating this function
-- Blog posts (including culture/vocabulary posts) are stored in Supabase (`blog_posts` table) and fall back to static `BLOG_POSTS`/`CULTURE_LESSONS` arrays in `content.js`. Both are shown together in the combined blog/culture view.
-- The admin post editor no longer uses a type selector — all posts are just blog posts.
+- Blog posts (including culture/vocabulary posts) are stored in Cloudflare D1 (`blog_posts` table) and fall back to static `BLOG_POSTS`/`CULTURE_LESSONS` arrays in `content.js`. Both are shown together in the combined blog/culture view.
+- The admin post editor no longer uses a type selector — all posts are just blog posts. Admin auth uses a session cookie from the Cloudflare Worker API.
 - Culture posts with `vocabList` or `culturalNotes` fields from `CULTURE_LESSONS` still work (static fallback), but new posts don't have these structured fields.
