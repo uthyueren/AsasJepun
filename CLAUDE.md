@@ -54,6 +54,7 @@ Routes handled by `initRouter()` in `app.js`:
 | `#blog` / `#blog/<slug>` | `handleBlogCultureRoute()` |
 | `#resources` | `renderResourcesView()` |
 | `/kelas` | `renderClassesView()` (class info; its buttons open the signup form) |
+| `/feedback` | `renderFeedbackView()` (end-of-course form, unlisted; answers show in the admin Feedback tab) |
 | `#about` | `renderAboutView()` |
 | `#admin` | `renderAdminView()` |
 | `#new-post` | `renderPostEditorView()` |

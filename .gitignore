@@ -18,3 +18,4 @@ _archive
 asasjepun-analytics-*.json
 .wrangler
 _worker.bundle
+Claude outputs/

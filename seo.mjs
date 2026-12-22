@@ -97,6 +97,14 @@ export const PAGES = {
   },
 };
 
+// Pages you share by link only: they work, but stay out of Google and the sitemap
+export const UNLISTED = {
+  'feedback': {
+    my: ['Maklum Balas Kelas | AsasJepun', 'Borang maklum balas untuk pelajar yang sudah tamat kelas bahasa Jepun dengan Uthman.'],
+    en: ['Class Feedback | AsasJepun', 'Feedback form for students who have finished their Japanese class with Uthman.'],
+  },
+};
+
 const PRIVATE = /^\/(admin|new-post|api)(\/|$)/;
 export const htmlLang = lang => (lang === 'en' ? 'en' : 'ms');
 export const langFromPath = path => (/^\/en(\/|$)/.test(path) ? 'en' : 'my');
@@ -123,13 +131,13 @@ export function pageMeta(route, lang, post = null) {
   const page = PAGES[key];
   const indexable = Boolean(page || post);
   const path = isPost ? route.replace(/^culture\//, 'blog/') : key;
-  let [title, description] = (page || PAGES[isPost ? 'blog' : 'home'])[lang];
+  let [title, description] = (page || UNLISTED[key] || PAGES[isPost ? 'blog' : 'home'])[lang];
   if (post) {
     title = `${post.title} | AsasJepun`;
     description = post.excerpt || description;
   } else if (PRIVATE.test('/' + route)) {
     title = 'Admin | AsasJepun';
-  } else if (!page && !isPost) {
+  } else if (!page && !UNLISTED[key] && !isPost) {
     title = lang === 'en' ? 'Page not found | AsasJepun' : 'Halaman tidak dijumpai | AsasJepun';
   }
   return {

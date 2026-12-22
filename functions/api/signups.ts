@@ -23,7 +23,7 @@ export async function onRequest(context) {
   }
 
   async function d1(query, ...params) {
-    const result = await env.DB.prepare(query).bind(...params).run();
+    const result = await env.DB.prepare(query).bind(...params.map(p => p ?? null)).run();
     return result;
   }
 

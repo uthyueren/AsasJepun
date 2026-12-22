@@ -1,6 +1,8 @@
 // functions/api/admin.ts
 // Cloudflare Pages Function — handles /api/admin routes
 
+import { FEEDBACK_TABLE } from '../../server/feedback.mjs';
+
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -172,6 +174,14 @@ export async function onRequest(context) {
       }
       case 'delete_signup': {
         await env.DB.prepare('DELETE FROM class_signups WHERE id=?').bind(data.id).run();
+        return json({ success: true });
+      }
+      case 'get_feedback': {
+        await env.DB.prepare(FEEDBACK_TABLE).run();
+        return json({ feedback: await d1All('SELECT * FROM class_feedback ORDER BY created_at DESC') });
+      }
+      case 'delete_feedback': {
+        await env.DB.prepare('DELETE FROM class_feedback WHERE id=?').bind(data.id).run();
         return json({ success: true });
       }
       default:

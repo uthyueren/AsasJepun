@@ -64,5 +64,6 @@ CREATE TABLE IF NOT EXISTS admin_users (
   password_hash TEXT NOT NULL
 );
 
--- Insert default admin (password: asasjepun123 - MUST BE REPLACED with bcrypt hash)
-INSERT OR IGNORE INTO admin_users (username, password_hash) VALUES ('admin', '$2b$10$placeholder_hash_generate_with_bcrypt');
+-- To set the admin password: node scripts/reset-password.mjs
+
+-- End-of-course feedback: the table is created by functions/api/feedback.ts (see server/feedback.mjs)

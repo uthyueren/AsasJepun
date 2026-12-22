@@ -5,6 +5,8 @@ import { t, setLanguage, getLanguage, toggleLanguage, initI18n } from './transla
 import { applyMeta, localizePath, pageMeta, routeFromPath } from './seo.mjs';
 import { lucide } from './icons.mjs';
 import { renderMarkdown } from './markdown.mjs';
+
+import { initKanaPanel, startPracticeSheet } from './kana-writer.js';
 import { CULTURE_LESSONS, BLOG_POSTS, RESOURCES, KANJI_STROKE_RULES, ANKI_CONTENT } from './content.js';
 
 
@@ -52,6 +54,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   initModals();
 
+  closeKanaPanel = initKanaPanel(t);
+
   initRouter();
 
   initLanguageToggle();
@@ -85,6 +89,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 let openSignup;
+let closeKanaPanel;
+
+// Opens or closes a .fold panel together with the button that controls it
+function setFold(btn, open) {
+  btn.setAttribute("aria-expanded", String(open));
+  document.getElementById(btn.getAttribute("aria-controls")).classList.toggle("open", open);
+}
+
+const toggleFold = btn => setFold(btn, btn.getAttribute("aria-expanded") !== "true");
 
 // Header navigation events
 
@@ -173,13 +186,8 @@ function initMobileNav() {
 
 
 
-  // Groups open and close with their arrow
-  const setGroup = (btn, open) => {
-    btn.setAttribute("aria-expanded", String(open));
-    document.getElementById(btn.getAttribute("aria-controls")).hidden = !open;
-  };
   const expanders = [...drawer.querySelectorAll(".mobile-nav-expand")];
-  expanders.forEach(btn => btn.addEventListener("click", () => setGroup(btn, btn.getAttribute("aria-expanded") !== "true")));
+  expanders.forEach(btn => btn.addEventListener("click", () => toggleFold(btn)));
 
   // Marks the current page and opens the group it is in
   function showCurrentPage() {
@@ -189,7 +197,7 @@ function initMobileNav() {
       item.classList.toggle("active", here);
       if (here) item.setAttribute("aria-current", "page"); else item.removeAttribute("aria-current");
     });
-    expanders.forEach(btn => setGroup(btn, Boolean(btn.closest(".mobile-nav-group").querySelector(".active"))));
+    expanders.forEach(btn => setFold(btn, Boolean(btn.closest(".mobile-nav-group").querySelector(".active"))));
   }
 
   // Close on nav item click
@@ -1055,6 +1063,7 @@ function navigateTo(path) {
 }
 
 function renderRoute(route) {
+  closeKanaPanel?.();
   if (route === "introduction/jlpt") {
 
     renderJLPTInfoView();
@@ -1126,6 +1135,10 @@ function renderRoute(route) {
   } else if (route === "kelas") {
 
     renderClassesView();
+
+  } else if (route === "feedback") {
+
+    renderFeedbackView();
 
   } else if (route === "about") {
 
@@ -1485,6 +1498,12 @@ function renderIntroView() {
 
         </div>
 
+        <button type="button" class="practice-sheet" id="practice-sheet" aria-label="${t('home.sheetLabel')}">
+          <span class="sheet-paper"><span class="sheet-printed" lang="ja">あ</span></span>
+          <span class="sheet-romaji">a</span>
+          <span class="sheet-hint">${t('home.sheetHint')}</span>
+        </button>
+
       </div>
 
 
@@ -1646,6 +1665,9 @@ function renderIntroView() {
     </div>
 
   `;
+
+  startPracticeSheet(document.getElementById("practice-sheet"), playKanaAudio);
+
 
   lucide.createIcons();
 
@@ -2129,7 +2151,7 @@ function renderKanaGrid() {
 
   const tbody = document.createElement('tbody');
 
-  vowelRows.forEach(({ chars }) => {
+  vowelRows.forEach(({ chars }, rowIdx) => {
 
     const tr = document.createElement('tr');
 
@@ -2148,6 +2170,10 @@ function renderKanaGrid() {
         const char = characters[charIndex];
 
         td.className = 'kana-cell';
+        td.style.setProperty('--wave', colIdx + rowIdx);
+        td.tabIndex = 0;
+        td.setAttribute('role', 'button');
+        td.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); td.click(); } });
 
         td.innerHTML = `
 
@@ -2227,7 +2253,8 @@ function renderRoadmapView() {
 
             <span class="timeline-phase">${t('roadmap.phases.phase1')}</span>
 
-            <h3>${t('roadmap.kana.title')}</h3>
+            <h3 id="phase-0">${t('roadmap.kana.title')}</h3>
+            <button type="button" class="timeline-toggle" aria-expanded="false" aria-controls="drawer-0" aria-labelledby="phase-0"><i data-lucide="chevron-down"></i></button>
 
             <p>${t('roadmap.kana.desc')}</p>
 
@@ -2239,7 +2266,8 @@ function renderRoadmapView() {
 
             </div>
 
-            <div class="roadmap-drawer" id="drawer-0">
+            <div class="fold" id="drawer-0"><div>
+            <div class="roadmap-drawer">
 
               <h4>${t('roadmap.kana.focusTitle')}</h4>
 
@@ -2252,6 +2280,7 @@ function renderRoadmapView() {
               <a href="/kana" class="roadmap-go-btn">${t('roadmap.goTo')} →</a>
 
             </div>
+            </div></div>
 
           </div>
 
@@ -2267,7 +2296,8 @@ function renderRoadmapView() {
 
             <span class="timeline-phase">${t('roadmap.phases.phase2')}</span>
 
-            <h3>${t('roadmap.basic.title')}</h3>
+            <h3 id="phase-1">${t('roadmap.basic.title')}</h3>
+            <button type="button" class="timeline-toggle" aria-expanded="false" aria-controls="drawer-1" aria-labelledby="phase-1"><i data-lucide="chevron-down"></i></button>
 
             <p>${t('roadmap.basic.desc')}</p>
 
@@ -2279,7 +2309,8 @@ function renderRoadmapView() {
 
             </div>
 
-            <div class="roadmap-drawer" id="drawer-1">
+            <div class="fold" id="drawer-1"><div>
+            <div class="roadmap-drawer">
 
               <h4>${t('roadmap.basic.focusTitle')}</h4>
 
@@ -2290,6 +2321,7 @@ function renderRoadmapView() {
               </ul>
 
             </div>
+            </div></div>
 
           </div>
 
@@ -2305,7 +2337,8 @@ function renderRoadmapView() {
 
             <span class="timeline-phase">${t('roadmap.phases.phase3')}</span>
 
-            <h3>${t('roadmap.n5.title')}</h3>
+            <h3 id="phase-2">${t('roadmap.n5.title')}</h3>
+            <button type="button" class="timeline-toggle" aria-expanded="false" aria-controls="drawer-2" aria-labelledby="phase-2"><i data-lucide="chevron-down"></i></button>
 
             <p>${t('roadmap.n5.desc')}</p>
 
@@ -2317,7 +2350,8 @@ function renderRoadmapView() {
 
             </div>
 
-            <div class="roadmap-drawer" id="drawer-2">
+            <div class="fold" id="drawer-2"><div>
+            <div class="roadmap-drawer">
 
               <h4>${t('roadmap.n5.focusTitle')}</h4>
 
@@ -2328,6 +2362,7 @@ function renderRoadmapView() {
               </ul>
 
             </div>
+            </div></div>
 
           </div>
 
@@ -2343,7 +2378,8 @@ function renderRoadmapView() {
 
             <span class="timeline-phase">${t('roadmap.phases.phase4')}</span>
 
-            <h3>${t('roadmap.n5mastery.title')}</h3>
+            <h3 id="phase-3">${t('roadmap.n5mastery.title')}</h3>
+            <button type="button" class="timeline-toggle" aria-expanded="false" aria-controls="drawer-3" aria-labelledby="phase-3"><i data-lucide="chevron-down"></i></button>
 
             <p>${t('roadmap.n5mastery.desc')}</p>
 
@@ -2355,7 +2391,8 @@ function renderRoadmapView() {
 
             </div>
 
-            <div class="roadmap-drawer" id="drawer-3">
+            <div class="fold" id="drawer-3"><div>
+            <div class="roadmap-drawer">
 
               <h4>${t('roadmap.n5mastery.focusTitle')}</h4>
 
@@ -2366,6 +2403,7 @@ function renderRoadmapView() {
               </ul>
 
             </div>
+            </div></div>
 
           </div>
 
@@ -2381,7 +2419,8 @@ function renderRoadmapView() {
 
             <span class="timeline-phase">${t('roadmap.phases.phase5')}</span>
 
-            <h3>${t('roadmap.n4bridge.title')}</h3>
+            <h3 id="phase-4">${t('roadmap.n4bridge.title')}</h3>
+            <button type="button" class="timeline-toggle" aria-expanded="false" aria-controls="drawer-4" aria-labelledby="phase-4"><i data-lucide="chevron-down"></i></button>
 
             <p>${t('roadmap.n4bridge.desc')}</p>
 
@@ -2393,7 +2432,8 @@ function renderRoadmapView() {
 
             </div>
 
-            <div class="roadmap-drawer" id="drawer-4">
+            <div class="fold" id="drawer-4"><div>
+            <div class="roadmap-drawer">
 
               <h4>${t('roadmap.n4bridge.focusTitle')}</h4>
 
@@ -2404,6 +2444,7 @@ function renderRoadmapView() {
               </ul>
 
             </div>
+            </div></div>
 
           </div>
 
@@ -2419,7 +2460,8 @@ function renderRoadmapView() {
 
             <span class="timeline-phase">${t('roadmap.phases.phase6')}</span>
 
-            <h3>${t('roadmap.n3.title')}</h3>
+            <h3 id="phase-5">${t('roadmap.n3.title')}</h3>
+            <button type="button" class="timeline-toggle" aria-expanded="false" aria-controls="drawer-5" aria-labelledby="phase-5"><i data-lucide="chevron-down"></i></button>
 
             <p>${t('roadmap.n3.desc')}</p>
 
@@ -2431,7 +2473,8 @@ function renderRoadmapView() {
 
             </div>
 
-            <div class="roadmap-drawer" id="drawer-5">
+            <div class="fold" id="drawer-5"><div>
+            <div class="roadmap-drawer">
 
               <h4>${t('roadmap.n3.focusTitle')}</h4>
 
@@ -2442,6 +2485,7 @@ function renderRoadmapView() {
               </ul>
 
             </div>
+            </div></div>
 
           </div>
 
@@ -2457,7 +2501,8 @@ function renderRoadmapView() {
 
             <span class="timeline-phase">${t('roadmap.phases.phase7')}</span>
 
-            <h3>${t('roadmap.n2prep.title')}</h3>
+            <h3 id="phase-6">${t('roadmap.n2prep.title')}</h3>
+            <button type="button" class="timeline-toggle" aria-expanded="false" aria-controls="drawer-6" aria-labelledby="phase-6"><i data-lucide="chevron-down"></i></button>
 
             <p>${t('roadmap.n2prep.desc')}</p>
 
@@ -2469,7 +2514,8 @@ function renderRoadmapView() {
 
             </div>
 
-            <div class="roadmap-drawer" id="drawer-6">
+            <div class="fold" id="drawer-6"><div>
+            <div class="roadmap-drawer">
 
               <h4>${t('roadmap.n2prep.focusTitle')}</h4>
 
@@ -2480,6 +2526,7 @@ function renderRoadmapView() {
               </ul>
 
             </div>
+            </div></div>
 
           </div>
 
@@ -2495,7 +2542,8 @@ function renderRoadmapView() {
 
             <span class="timeline-phase">${t('roadmap.phases.phase8')}</span>
 
-            <h3>${t('roadmap.n1.title')}</h3>
+            <h3 id="phase-7">${t('roadmap.n1.title')}</h3>
+            <button type="button" class="timeline-toggle" aria-expanded="false" aria-controls="drawer-7" aria-labelledby="phase-7"><i data-lucide="chevron-down"></i></button>
 
             <p>${t('roadmap.n1.desc')}</p>
 
@@ -2507,7 +2555,8 @@ function renderRoadmapView() {
 
             </div>
 
-            <div class="roadmap-drawer" id="drawer-7">
+            <div class="fold" id="drawer-7"><div>
+            <div class="roadmap-drawer">
 
               <h4>${t('roadmap.n1.focusTitle')}</h4>
 
@@ -2518,6 +2567,7 @@ function renderRoadmapView() {
               </ul>
 
             </div>
+            </div></div>
 
           </div>
 
@@ -2533,7 +2583,8 @@ function renderRoadmapView() {
 
             <span class="timeline-phase">${t('roadmap.phases.phase9')}</span>
 
-            <h3>${t('roadmap.continues.title')}</h3>
+            <h3 id="phase-8">${t('roadmap.continues.title')}</h3>
+            <button type="button" class="timeline-toggle" aria-expanded="false" aria-controls="drawer-8" aria-labelledby="phase-8"><i data-lucide="chevron-down"></i></button>
 
             <p>${t('roadmap.continues.desc')}</p>
 
@@ -2545,7 +2596,8 @@ function renderRoadmapView() {
 
             </div>
 
-            <div class="roadmap-drawer" id="drawer-8">
+            <div class="fold" id="drawer-8"><div>
+            <div class="roadmap-drawer">
 
               <h4>${t('roadmap.continues.focusTitle')}</h4>
 
@@ -2556,6 +2608,7 @@ function renderRoadmapView() {
               </ul>
 
             </div>
+            </div></div>
 
           </div>
 
@@ -2571,38 +2624,10 @@ function renderRoadmapView() {
 
   // Timeline Drawer Toggle Logic
 
-  const timelineCards = document.querySelectorAll(".timeline-card");
-
-  timelineCards.forEach(card => {
-
-    card.addEventListener("click", () => {
-
-      const idx = card.getAttribute("data-index");
-
-      const drawer = document.getElementById(`drawer-${idx}`);
-
-      
-
-      // Close other drawers
-
-      document.querySelectorAll(".roadmap-drawer").forEach(d => {
-
-        if (d.id !== `drawer-${idx}`) {
-
-          d.classList.remove("active");
-
-        }
-
-      });
-
-      
-
-      // Toggle current drawer
-
-      drawer.classList.toggle("active");
-
+  document.querySelectorAll(".timeline-card").forEach(card => {
+    card.addEventListener("click", (e) => {
+      if (!e.target.closest(".roadmap-drawer")) toggleFold(card.querySelector(".timeline-toggle"));
     });
-
   });
 
   lucide.createIcons();
@@ -3579,7 +3604,7 @@ function renderClassesView() {
 
       <section>
         <h2>${c('faqTitle')}</h2>
-        ${[1, 2, 3, 4].map(n => `<details class="kelas-faq"><summary>${c('q' + n)}<i data-lucide="chevron-down"></i></summary><p>${c('a' + n)}</p></details>`).join('')}
+        ${[1, 2, 3, 4].map(n => `<div class="kelas-faq"><h3><button type="button" aria-expanded="false" aria-controls="faq-${n}">${c('q' + n)}<i data-lucide="chevron-down"></i></button></h3><div class="fold" id="faq-${n}"><div><p>${c('a' + n)}</p></div></div></div>`).join('')}
       </section>
 
       <section class="kelas-end">
@@ -3590,6 +3615,8 @@ function renderClassesView() {
     </div>
   `;
 
+  document.querySelectorAll(".kelas-faq button").forEach(btn => btn.addEventListener("click", () => toggleFold(btn)));
+
   document.querySelectorAll("[data-signup]").forEach(btn => {
     btn.addEventListener("click", () => openSignup(btn.dataset.signup));
   });
@@ -3597,6 +3624,92 @@ function renderClassesView() {
     document.getElementById("kelas-harga").scrollIntoView({ behavior: "smooth" });
   });
   lucide.createIcons();
+}
+
+// End-of-course form. Students get the link from Uthman; it is not in the menu.
+function renderFeedbackView() {
+  state.currentView = "feedback";
+  const f = key => t(`feedback.${key}`);
+  const _st = document.getElementById("section-title"); if (_st) _st.textContent = f('title');
+  const optional = `<span class="fb-optional">(${f('optional')})</span>`;
+  const choices = (name, label, options, extra = '') => `
+    <fieldset class="fb-choices">
+      <legend class="required">${f(label)}</legend>
+      <div class="fb-options${name === 'rating' ? ' fb-rating' : ''}">
+        ${options.map(([value, text]) => `<label><input type="radio" name="${name}" value="${value}" required><span>${text}</span></label>`).join('')}
+      </div>${extra}
+    </fieldset>`;
+
+  document.getElementById("app-view").innerHTML = `
+    <div class="fade-in fb">
+      <h1>${f('title')}</h1>
+      <p class="fb-intro">${f('intro')}</p>
+      <form id="feedback-form" novalidate>
+        <div class="fb-field">
+          <label for="fb-name" class="required">${f('name')}</label>
+          <input type="text" id="fb-name" name="name" maxlength="80" autocomplete="name" required>
+        </div>
+        ${choices('class_type', 'classType', [['1on1', f('solo')], ['group', f('group')]])}
+        ${choices('rating', 'rating', [1, 2, 3, 4, 5].map(n => [n, `${n} ★`]), `<p class="fb-scale"><span>${f('low')}</span><span>${f('high')}</span></p>`)}
+        ${choices('pace', 'pace', [['slow', f('slow')], ['right', f('right')], ['fast', f('fast')]])}
+        <div class="fb-field">
+          <label for="fb-progress" class="required">${f('progress')}</label>
+          <textarea id="fb-progress" name="progress" rows="3" maxlength="2000" placeholder="${f('progressPh')}" required></textarea>
+        </div>
+        <div class="fb-field">
+          <label for="fb-liked">${f('liked')} ${optional}</label>
+          <textarea id="fb-liked" name="liked" rows="3" maxlength="2000"></textarea>
+        </div>
+        <div class="fb-field">
+          <label for="fb-improve">${f('improve')} ${optional}</label>
+          <textarea id="fb-improve" name="improve" rows="3" maxlength="2000" aria-describedby="fb-improve-note"></textarea>
+          <p class="fb-note" id="fb-improve-note">${f('improveNote')}</p>
+        </div>
+        ${choices('recommend', 'recommend', [['yes', f('yes')], ['maybe', f('maybe')], ['no', f('no')]])}
+        ${choices('share', 'share', [['name', f('shareName')], ['anonymous', f('shareAnon')], ['no', f('shareNo')]])}
+        <input type="text" name="website" class="fb-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="fb-error" id="fb-error" role="alert"></p>
+        <button type="submit" class="btn-cta-primary">${f('send')}</button>
+      </form>
+    </div>
+  `;
+
+  const form = document.getElementById("feedback-form");
+  const error = document.getElementById("fb-error");
+  const button = form.querySelector("button");
+  form.addEventListener("input", (e) => e.target.closest(".fb-field, .fb-choices")?.classList.remove("fb-missing"));
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const missing = [...form.querySelectorAll(":invalid")].filter(el => el.name);
+    missing.forEach(el => el.closest(".fb-field, .fb-choices").classList.add("fb-missing"));
+    error.textContent = missing.length ? f('missing') : '';
+    if (missing.length) {
+      missing[0].focus();
+      return;
+    }
+    button.disabled = true;
+    button.textContent = f('sending');
+    try {
+      const response = await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form)))
+      });
+      if (!response.ok) throw new Error('Feedback not saved');
+      document.querySelector(".fb").innerHTML = `
+        <div class="fb-thanks">
+          <h1 tabindex="-1">${f('thanks')}</h1>
+          <p>${f('thanksText')}</p>
+          <a href="/roadmap" class="btn-cta-secondary">${f('thanksLink')}</a>
+        </div>`;
+      document.querySelector(".fb-thanks h1").focus();
+      window.scrollTo(0, 0);
+    } catch {
+      error.textContent = f('failed');
+      button.disabled = false;
+      button.textContent = f('send');
+    }
+  });
 }
 
 function renderAboutView() {
@@ -3948,6 +4061,7 @@ function renderTermsView() {
           <div class="info-card">
 
             <p>${t('terms.intellectualPropertyDesc')}</p>
+            <p>${t('terms.strokeCredit')}</p>
 
           </div>
 
@@ -4784,6 +4898,11 @@ function renderKanaView() {
       tab.classList.add("active");
 
       renderKanaGrid();
+      closeKanaPanel?.();
+      const grid = document.getElementById("kana-grid-container");
+      grid.classList.remove("ripple");
+      void grid.offsetWidth; // restarts the animation
+      grid.classList.add("ripple");
 
     });
 
@@ -9625,6 +9744,8 @@ async function renderAdminDashboard(appView) {
 
         <button class="admin-tab-btn" data-tab="signups">${'Class Signups'}</button>
 
+        <button class="admin-tab-btn" data-tab="feedback">Feedback</button>
+
       </div>
 
 
@@ -9661,6 +9782,12 @@ async function renderAdminDashboard(appView) {
 
         </div>
 
+      </div>
+
+      <div class="admin-tab-content" id="tab-feedback">
+        <div class="admin-signups-list" id="admin-feedback-list">
+          <div class="admin-loading">Loading feedback...</div>
+        </div>
       </div>
 
 
@@ -9817,6 +9944,7 @@ async function renderAdminDashboard(appView) {
         loadAdminSignups();
 
       }
+      if (btn.dataset.tab === 'feedback') loadAdminFeedback();
 
     });
 
@@ -10105,7 +10233,7 @@ async function loadAdminSignups() {
     const { signups } = await adminAction('get_signups');
 
     if (signups && signups.length > 0) {
-      renderAdminSignupsList(container, signups);
+      renderAdminSignupsList(container, signups.map(cleanRow));
     } else {
 
       container.innerHTML = `<div class="admin-empty"><p>${'No signups yet'}</p></div>`;
@@ -10182,8 +10310,55 @@ window.fetchSignupDetails = async function(id) {
   const { signups } = await adminAction('get_signups');
   const data = signups?.find(s => s.id === id);
   if (!data) return;
-  showSignupDetails(data);
+  showSignupDetails(cleanRow(data));
 };
+
+// Visitors write these texts, so they must never run as page code in the admin area.
+// Lists are stored as JSON text; this also turns them back into lists.
+function cleanRow(row) {
+  const escape = v => typeof v === 'string' ? v.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`) : v;
+  return Object.fromEntries(Object.entries(row).map(([key, value]) => {
+    if (typeof value === 'string' && value.startsWith('[')) {
+      try { value = JSON.parse(value); } catch { /* ordinary text */ }
+    }
+    return [key, Array.isArray(value) ? value.map(v => escape(String(v))) : escape(value)];
+  }));
+}
+
+async function loadAdminFeedback() {
+  const container = document.getElementById('admin-feedback-list');
+  try {
+    const feedback = (await adminAction('get_feedback')).feedback.map(cleanRow);
+    if (!feedback.length) {
+      container.innerHTML = `<div class="admin-empty"><p>No feedback yet. Send students this link: ${location.origin}/feedback</p></div>`;
+      return;
+    }
+    const average = (feedback.reduce((sum, x) => sum + x.rating, 0) / feedback.length).toFixed(1);
+    const words = {
+      '1on1': '1-on-1', group: 'Group', slow: 'Too slow', right: 'Just right', fast: 'Too fast',
+      yes: 'Yes', maybe: 'Maybe', no: 'No'
+    };
+    const share = { name: 'May be shared with name', anonymous: 'May be shared without name', no: 'Do not share' };
+    const line = (label, value) => value ? `<p><strong>${label}:</strong> ${value}</p>` : '';
+    container.innerHTML = `<p class="admin-feedback-average">Average ${average} ★ from ${feedback.length} student${feedback.length > 1 ? 's' : ''}</p>` + feedback.map(x => `
+      <div class="admin-signup-item">
+        <div class="admin-signup-info">
+          <h3>${x.name}: ${'★'.repeat(x.rating)}${'☆'.repeat(5 - x.rating)}</h3>
+          ${line('Class', `${words[x.class_type]} | <strong>Speed:</strong> ${words[x.pace]} | <strong>Recommends:</strong> ${words[x.recommend]}`)}
+          ${line('Can do now', x.progress)}
+          ${line('Liked', x.liked)}
+          ${line('To improve (private)', x.improve)}
+          <p><span class="admin-share ${x.share === 'no' ? 'private' : ''}">${share[x.share]}</span></p>
+          <p class="signup-date">${new Date(x.created_at.replace(' ', 'T') + 'Z').toLocaleString()}</p>
+        </div>
+        <div class="admin-signup-actions">
+          <button class="btn-delete-signup" data-id="${x.id}" data-kind="feedback">Delete</button>
+        </div>
+      </div>`).join('');
+  } catch {
+    container.innerHTML = `<div class="admin-empty"><p>${t('common.error')}</p></div>`;
+  }
+}
 
 // Delete button handler - using event delegation
 document.addEventListener('click', async (e) => {
@@ -10191,6 +10366,11 @@ document.addEventListener('click', async (e) => {
   if (deleteBtn) {
     const id = deleteBtn.dataset.id;
     if (confirm('Are you sure you want to delete this?')) {
+      if (deleteBtn.dataset.kind === 'feedback') {
+        await adminAction('delete_feedback', { id });
+        loadAdminFeedback();
+        return;
+      }
       await adminAction('delete_signup', { id });
       loadAdminSignups();
     }

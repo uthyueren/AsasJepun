@@ -526,14 +526,21 @@ textarea:focus {
     border-radius: var(--border-radius-md);
     box-shadow: var(--shadow-lg);
     padding: 8px;
-    display: none;
+    display: flex;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
     flex-direction: column;
     gap: 4px;
     z-index: 100;
 }
 
-.nav-dropdown:hover .nav-dropdown-menu {
-    display: flex;
+.nav-dropdown:hover .nav-dropdown-menu,
+.nav-dropdown:has(:focus-visible) .nav-dropdown-menu {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
 }
 
 .nav-dropdown-menu .nav-item {
@@ -573,7 +580,9 @@ textarea:focus {
 
 /* Mobile Nav Overlay */
 .mobile-nav-overlay {
-    display: none;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s ease, visibility 0.3s;
     position: fixed;
     top: 0;
     left: 0;
@@ -584,12 +593,14 @@ textarea:focus {
 }
 
 .mobile-nav-overlay.active {
-    display: block;
+    visibility: visible;
+    opacity: 1;
 }
 
 /* Mobile Nav Drawer */
 .mobile-nav-drawer {
-    display: none;
+    display: flex;
+    visibility: hidden;
     position: fixed;
     top: 0;
     left: 0;
@@ -599,14 +610,14 @@ textarea:focus {
     z-index: 101;
     flex-direction: column;
     transform: translateX(-100%);
-    transition: transform 0.3s ease;
+    transition: transform 0.3s ease, visibility 0.3s;
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
 }
 
 .mobile-nav-drawer.active {
-    display: flex;
+    visibility: visible;
     transform: translateX(0);
 }
 
@@ -887,14 +898,20 @@ textarea:focus {
     border-radius: var(--border-radius-md);
     box-shadow: var(--shadow-lg);
     padding: 6px;
-    display: none;
+    display: flex;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
     flex-direction: column;
     gap: 2px;
     z-index: 100;
 }
 
 .lang-dropdown.open .lang-dropdown-menu {
-    display: flex;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
 }
 
 .lang-option {
@@ -1178,7 +1195,8 @@ textarea:focus {
 }
 
 /* Required field asterisk */
-label.required::after {
+label.required::after,
+legend.required::after {
     content: ' *';
     color: var(--accent-red);
 }
@@ -2511,17 +2529,12 @@ label.required::after {
 
 /* Detail Popup / Card replacement when clicked */
 .roadmap-drawer {
-    display: none;
     background-color: var(--bg-tertiary);
     border: 1px solid var(--border-color);
     border-radius: var(--border-radius-md);
     padding: 16px;
     margin-top: 12px;
-    animation: fadeIn 0.3s ease-out;
-}
-
-.roadmap-drawer.active {
-    display: block;
+    cursor: auto;
 }
 
 .roadmap-drawer h4 {
@@ -9343,30 +9356,77 @@ section.info-content:last-child {
     border-bottom: 1px solid var(--border-color);
 }
 
-.kelas-faq summary {
+.kelas-faq button {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 16px;
+    width: 100%;
     padding: 16px 0;
+    font-size: 16px;
     font-weight: 700;
-    cursor: pointer;
-    list-style: none;
+    text-align: left;
+    color: var(--text-primary);
+    background: none;
+    border: none;
 }
 
-.kelas-faq summary::-webkit-details-marker {
-    display: none;
-}
-
-.kelas-faq summary svg {
+.kelas-faq button svg,
+.timeline-toggle svg {
     flex: none;
     width: 18px;
     height: 18px;
-    transition: transform 0.2s ease;
+    transition: transform 0.3s ease;
 }
 
-.kelas-faq[open] summary svg {
+.kelas-faq button[aria-expanded="true"] svg,
+.timeline-toggle[aria-expanded="true"] svg {
     transform: rotate(180deg);
+}
+
+/* Panels that open and close smoothly to their own height */
+.fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    opacity: 0;
+    transition: grid-template-rows 0.3s ease, opacity 0.25s ease, visibility 0.3s;
+}
+
+.fold.open {
+    grid-template-rows: 1fr;
+    visibility: inherit;
+    opacity: 1;
+}
+
+.fold > * {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.timeline-toggle {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--text-secondary);
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.timeline-card h3 {
+    padding-right: 28px;
+}
+
+.kana-writer.leaving {
+    opacity: 0;
+    transform: translateY(30px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .kelas-faq p {
@@ -9443,4 +9503,529 @@ section.info-content:last-child {
 .join-class-btn,
 .form-nav-btn {
     font-weight: 700;
+}
+
+/* Student feedback form */
+.fb {
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.fb h1 {
+    font-size: 36px;
+    line-height: 1.15;
+}
+
+.fb-intro {
+    margin: 12px 0 32px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+.fb form {
+    display: grid;
+    gap: 28px;
+}
+
+.fb-choices {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+
+.fb-field label,
+.fb-choices legend {
+    display: block;
+    margin-bottom: 10px;
+    padding: 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--text-primary);
+}
+
+.fb-optional {
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.fb-field input,
+.fb-field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    font: inherit;
+    font-size: 16px;
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+    border: 1.5px solid var(--border-color);
+    border-radius: 12px;
+    resize: vertical;
+}
+
+.fb-field input:focus,
+.fb-field textarea:focus {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+}
+
+.fb-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.fb-options label {
+    position: relative;
+    flex: 1 1 100px;
+    cursor: pointer;
+}
+
+.fb-rating label {
+    flex: 1 1 0;
+}
+
+.fb-options input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+}
+
+.fb-options span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    padding: 8px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+    border: 1.5px solid var(--border-color);
+    border-radius: 12px;
+}
+
+.fb-options label:hover span {
+    border-color: var(--primary);
+}
+
+.fb-options input:checked + span {
+    color: #fff;
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.fb-options input:focus-visible + span {
+    outline: 2px solid var(--primary-text);
+    outline-offset: 2px;
+}
+
+.fb-scale {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+}
+
+.fb-scale,
+.fb-note {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.fb-note {
+    margin-top: 6px;
+}
+
+.fb-missing input,
+.fb-missing textarea,
+.fb-missing .fb-options span {
+    border-color: var(--accent-red);
+}
+
+.fb-error {
+    font-weight: 600;
+    color: var(--accent-red);
+}
+
+.fb-error:empty {
+    display: none;
+}
+
+.fb-trap {
+    position: absolute;
+    left: -9999px;
+}
+
+.fb form .btn-cta-primary {
+    justify-content: center;
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.fb-thanks {
+    padding: 64px 0;
+    text-align: center;
+}
+
+.fb-thanks h1:focus {
+    outline: none;
+}
+
+.fb-thanks p {
+    margin: 12px 0 28px;
+    font-size: 17px;
+    color: var(--text-secondary);
+}
+
+.admin-signup-info p {
+    overflow-wrap: anywhere;
+}
+
+.admin-feedback-average {
+    margin-bottom: 14px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.admin-share {
+    display: inline-block;
+    padding: 3px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #166534;
+    background: #DCFCE7;
+    border-radius: 8px;
+}
+
+.admin-share.private {
+    color: #991B1B;
+    background: #FEE2E2;
+}
+
+/* ==========================================================================
+   MOTION
+   Letters are fully drawn without animation; movement is only added for
+   visitors who have not asked their device for less of it.
+   ========================================================================== */
+.kana-ink {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.kana-ink path {
+    fill: none;
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.kana-ink .guide {
+    stroke: var(--border-color);
+}
+
+.kana-ink .stroke {
+    stroke: var(--primary-text);
+    stroke-dasharray: 1;
+}
+
+.kana-ink .number {
+    font: 700 9px var(--font-primary);
+    fill: var(--text-secondary);
+}
+
+/* Squared paper with a dashed cross, like a Japanese writing workbook */
+.sheet-paper,
+.writer-paper {
+    position: relative;
+    display: block;
+    background:
+        repeating-linear-gradient(90deg, var(--border-color) 0 5px, transparent 5px 10px) center / 100% 1px no-repeat,
+        repeating-linear-gradient(var(--border-color) 0 5px, transparent 5px 10px) center / 1px 100% no-repeat,
+        var(--bg-secondary);
+    border: 2px solid var(--primary-text);
+    border-radius: 14px;
+}
+
+.practice-sheet {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    right: 56px;
+    width: 230px;
+    padding: 0;
+    translate: 0 -50%;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-family: inherit;
+    text-align: center;
+    cursor: pointer;
+}
+
+.practice-sheet .sheet-paper {
+    height: 230px;
+    padding: 14px;
+    transition: transform 0.2s ease;
+}
+
+.practice-sheet:hover .sheet-paper {
+    transform: rotate(-2deg);
+}
+
+.practice-sheet:active .sheet-paper {
+    transform: scale(0.97);
+}
+
+.sheet-printed {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    font-family: var(--font-japanese);
+    font-size: 160px;
+    line-height: 1;
+    color: var(--border-color);
+}
+
+.sheet-romaji {
+    display: block;
+    margin-top: 8px;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--primary-text);
+}
+
+.sheet-hint {
+    font-size: 14px;
+}
+
+@media (min-width: 941px) {
+    .hero-section {
+        min-height: 400px;
+        display: flex;
+        align-items: center;
+    }
+
+    .hero-section .hero-content {
+        max-width: calc(100% - 270px);
+    }
+
+    .hero-section h1 {
+        text-wrap: balance;
+    }
+}
+
+@media (max-width: 940px) {
+    .practice-sheet {
+        position: relative;
+        inset: auto;
+        translate: none;
+        display: grid;
+        grid-template-columns: 112px 1fr;
+        grid-template-rows: 1fr 1fr;
+        column-gap: 16px;
+        width: auto;
+        margin-top: 24px;
+        text-align: left;
+    }
+
+    .practice-sheet .sheet-paper {
+        grid-row: span 2;
+        height: 112px;
+        padding: 8px;
+    }
+
+    .sheet-printed {
+        font-size: 76px;
+    }
+
+    .sheet-romaji {
+        align-self: end;
+        margin: 0;
+    }
+}
+
+/* Panel on the kana pages */
+.kana-writer {
+    position: fixed;
+    z-index: 60;
+    left: 50%;
+    bottom: 16px;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: calc(100vw - 24px);
+    padding: 12px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 22px;
+    box-shadow: 0 12px 40px rgba(15, 23, 42, 0.25);
+}
+
+.writer-paper {
+    flex: 0 1 auto;
+    width: min(132px * var(--letters, 1), 100vw - 190px);
+    aspect-ratio: var(--letters, 1);
+    padding: 6px;
+}
+
+.writer-side {
+    display: grid;
+    gap: 8px;
+    min-width: 112px;
+}
+
+.writer-romaji {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--text-primary);
+}
+
+.writer-again {
+    min-height: 44px;
+    padding: 8px 14px;
+    font: 700 14px var(--font-primary);
+    color: var(--cta-text);
+    background: var(--cta);
+    border: 1.5px solid var(--cta-edge);
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.writer-again:hover {
+    background: var(--cta-hover);
+}
+
+.writer-close {
+    align-self: flex-start;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -6px -6px 0 -12px;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.kana-cell:focus-visible {
+    outline: 2px solid var(--primary-text);
+    outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .kana-ink .stroke {
+        animation: write linear both;
+    }
+
+    .kana-ink .number {
+        animation: appear 0.2s ease both;
+    }
+
+    .kana-writer {
+        animation: rise 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+
+    .ripple .kana-cell .kana-char {
+        animation: pop 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+        animation-delay: calc(var(--wave) * 28ms);
+    }
+
+    .signup-form .sub-field {
+        animation: drop 0.2s ease-out;
+    }
+
+    .home-why-card:hover .home-why-icon {
+        animation: nod 0.5s ease;
+    }
+
+    /* Tied to scrolling. Browsers without support simply show everything. */
+    @supports (animation-timeline: view()) {
+        .home-why-card,
+        .home-section-card,
+        .timeline-card,
+        .kelas-plan,
+        .kelas-steps li {
+            animation: arrive linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 70%;
+        }
+
+        .roadmap-timeline {
+            view-timeline: --road;
+        }
+
+        .roadmap-timeline::before {
+            content: '';
+            position: absolute;
+            z-index: 2;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 4px;
+            margin-left: -2px;
+            background: var(--primary);
+            transform-origin: top;
+            animation: fill-line linear both;
+            animation-timeline: --road;
+            animation-range: cover 35% contain 100%;
+        }
+
+        .timeline-container::after {
+            animation: light-up linear both;
+            animation-timeline: view();
+            animation-range: cover 40% cover 52%;
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    .roadmap-timeline::before {
+        left: 20px;
+    }
+}
+
+@keyframes write {
+    from { stroke-dashoffset: 1; visibility: hidden; }
+    1% { visibility: visible; }
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes appear {
+    from { opacity: 0; }
+}
+
+@keyframes rise {
+    from { opacity: 0; transform: translateY(40px); }
+}
+
+@keyframes pop {
+    from { opacity: 0; transform: scale(0.4); }
+}
+
+@keyframes drop {
+    from { opacity: 0; transform: translateY(-8px); }
+}
+
+@keyframes nod {
+    30% { rotate: -10deg; }
+    65% { rotate: 8deg; }
+}
+
+@keyframes arrive {
+    from { opacity: 0.25; translate: 0 36px; }
+}
+
+@keyframes fill-line {
+    from { transform: scaleY(0); }
+}
+
+@keyframes light-up {
+    to { background-color: var(--primary); }
 }

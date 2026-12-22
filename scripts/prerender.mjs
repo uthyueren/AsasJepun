@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
-import { PAGES, SITE_URL, headHtml, htmlLang, localizePath, pageMeta, sitemapXml } from '../seo.mjs';
+import { PAGES, UNLISTED, SITE_URL, headHtml, htmlLang, localizePath, pageMeta, sitemapXml } from '../seo.mjs';
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const template = readFileSync(join(dist, 'index.html'), 'utf8');
@@ -58,7 +58,7 @@ async function render(route, lang) {
 
 const PRIVATE = ['admin', 'new-post'];
 const jobs = [
-  ...Object.keys(PAGES).flatMap(r => [[r, 'my'], [r, 'en']]),
+  ...Object.keys({ ...PAGES, ...UNLISTED }).flatMap(r => [[r, 'my'], [r, 'en']]),
   ...PRIVATE.map(r => [r, 'my']),
   ['404', 'my'],
 ];
