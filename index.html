@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="ms" class="light-theme">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,22 +21,26 @@
     <meta property="og:image:height" content="630" data-seo>
     <meta name="twitter:card" content="summary_large_image" data-seo>
     <script type="application/ld+json" data-seo>{"@context":"https://schema.org","@type":"WebSite","name":"AsasJepun","url":"https://asasjepun.my/","description":"Belajar bahasa Jepun percuma dari kosong dalam Bahasa Melayu. Carta hiragana & katakana dengan audio, asas kanji, panduan JLPT dan laluan pembelajaran lengkap.","inLanguage":"ms","publisher":{"@type":"Organization","name":"AsasJepun","url":"https://asasjepun.my/"}}</script>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>あ</text></svg>">
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script defer src="https://unpkg.com/lucide@1.95.0/dist/umd/lucide.min.js"></script>
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preload" href="/fonts/nunito-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
     <!-- Main Style Sheet -->
     <link rel="stylesheet" href="styles.css">
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-KQKL3CH0KY"></script>
+    <!-- Google Analytics: loads once the page is on screen, so it never slows it down -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', 'G-KQKL3CH0KY');
+      addEventListener('load', function () {
+        setTimeout(function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-KQKL3CH0KY';
+          document.head.appendChild(s);
+        }, 1000);
+      });
     </script>
     <!-- Visitors who chose English go to the English address -->
     <script>
@@ -52,10 +56,9 @@
         const saved = localStorage.getItem('theme');
         // Set on documentElement (html) for earliest possible application
         // This runs before body exists, so we use documentElement
-        if (saved === 'light') {
-          document.documentElement.classList.add('light-theme');
-        } else {
-          document.documentElement.classList.add('dark-theme');
+        // Light is the default; dark only for visitors who chose it
+        if (saved === 'dark') {
+          document.documentElement.classList.replace('light-theme', 'dark-theme');
         }
       })();
     </script>
@@ -68,13 +71,15 @@
             <!-- Header Bar -->
             <header class="app-header">
                 <div class="header-left">
+                    <!-- Phones and tablets: the logo opens the menu -->
+                    <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
+                        <img src="/logo.svg" alt="" class="logo-icon" width="36" height="36">
+                        <i data-lucide="chevron-down"></i>
+                    </button>
                     <a href="/" class="logo">
-                        <span class="logo-icon">あ</span>
+                        <img src="/logo.svg" alt="" class="logo-icon" width="36" height="36">
                         <span class="logo-text">Asas<span>Jepun</span></span>
                     </a>
-                    <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Open menu">
-                        <i data-lucide="menu"></i>
-                    </button>
                     <nav class="header-nav">
                         <a href="/roadmap" class="nav-item" data-target="roadmap">
                             <i data-lucide="map"></i>
@@ -198,13 +203,11 @@
                         <svg class="moon-icon" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
                     </button>
                     <!-- Join Class Button -->
-                    <button class="join-class-btn" id="join-class-btn" title="Join my class" data-i18n="signup.joinClassBtn">
-                        Nak kelas?
-                    </button>
+                    <a href="/kelas" class="join-class-btn" id="join-class-btn" data-i18n="signup.joinClassBtn">Nak kelas?</a>
                     <!-- Ko-fi Button -->
                     <a href="https://ko-fi.com/uthmannn_" target="_blank" rel="noopener" class="kofi-btn" id="kofi-btn" title="Support on Ko-fi">
                         <img src="/logos/ko-fi-logotype-27349_512.webp" alt="Ko-fi" width="18" height="18">
-                        <span>Donate</span>
+                        <span data-i18n="nav.donate">Sokong</span>
                     </a>
                 </div>
 
@@ -213,7 +216,7 @@
                 <div class="mobile-nav-drawer" id="mobile-nav-drawer">
                     <div class="mobile-nav-header">
                         <a href="/" class="mobile-nav-logo">
-                            <span class="logo-icon">あ</span>
+                            <img src="/logo.svg" alt="" class="logo-icon" width="36" height="36">
                             <span class="logo-text">Asas<span>Jepun</span></span>
                         </a>
                         <button class="mobile-nav-close" id="mobile-nav-close" aria-label="Close menu">
@@ -221,69 +224,113 @@
                         </button>
                     </div>
                     <nav class="mobile-nav-menu">
+                        <a href="/" class="mobile-nav-item" data-target="home">
+                            <i data-lucide="house"></i>
+                            <span data-i18n="nav.intro">Laman Utama</span>
+                        </a>
                         <a href="/roadmap" class="mobile-nav-item" data-target="roadmap">
                             <i data-lucide="map"></i>
                             <span data-i18n="nav.roadmap">Learning Path</span>
                         </a>
-                        <a href="/introduction" class="mobile-nav-item" data-target="introduction">
-                            <i data-lucide="book-open"></i>
-                            <span data-i18n="nav.introduction">Introduction</span>
-                        </a>
-                        <a href="/introduction/jlpt" class="mobile-nav-item" data-target="introduction/jlpt">
-                            <i data-lucide="info"></i>
-                            <span data-i18n="nav.jlptInfo">What is JLPT?</span>
-                        </a>
-                        <a href="/kana" class="mobile-nav-item" data-target="kana">
-                            <i data-lucide="grid-3x3"></i>
-                            <span data-i18n="nav.kana">Hiragana & Katakana</span>
-                        </a>
-                        <a href="/kana/long-vowel" class="mobile-nav-item" data-target="kana/long-vowel">
-                            <i data-lucide="volume-2"></i>
-                            <span data-i18n="nav.longVowelNav">Long Vowel</span>
-                        </a>
-                        <a href="/kana/tenten-maru" class="mobile-nav-item" data-target="kana/tenten-maru">
-                            <i data-lucide="circle-dot"></i>
-                            <span data-i18n="nav.tentenMaruNav">Tenten & Maru</span>
-                        </a>
-                        <a href="/kana/small-characters" class="mobile-nav-item" data-target="kana/small-characters">
-                            <i data-lucide="link"></i>
-                            <span data-i18n="nav.smallKanaNav">Small Characters</span>
-                        </a>
-                        <a href="/kanji-rules" class="mobile-nav-item" data-target="kanji-rules">
-                            <i data-lucide="type"></i>
-                            <span data-i18n="nav.kanjiRules">Kanji</span>
-                        </a>
-                        <a href="/kanji/radical" class="mobile-nav-item" data-target="kanji/radical">
-                            <i data-lucide="book-open"></i>
-                            <span data-i18n="radical.radicalTitle">Radical</span>
-                        </a>
-                        <a href="/kanji/stroke-order" class="mobile-nav-item" data-target="kanji/stroke-order">
-                            <i data-lucide="pen-tool"></i>
-                            <span data-i18n="strokeOrder.strokeOrderTitle">Stroke Order</span>
-                        </a>
-                        <a href="/kanji/kanji-names" class="mobile-nav-item" data-target="kanji/kanji-names">
-                            <i data-lucide="user"></i>
-                            <span data-i18n="kanjiInNames.kanjiInNamesTitle">Kanji in Names</span>
-                        </a>
-                        <a href="/self-study" class="mobile-nav-item" data-target="self-study">
-                            <i data-lucide="graduation-cap"></i>
-                            <span data-i18n="nav.selfStudy">Self Study Guide</span>
-                        </a>
-                        <a href="/self-study/anki" class="mobile-nav-item" data-target="self-study/anki">
-                            <i data-lucide="layers"></i>
-                            <span data-i18n="nav.anki">Anki & Vocab Mining</span>
-                        </a>
-                        <a href="/self-study/immersion" class="mobile-nav-item" data-target="self-study/immersion">
-                            <i data-lucide="brain"></i>
-                            <span data-i18n="nav.immersion">Comprehensible Input & Immersion</span>
-                        </a>
-                        <a href="/self-study/ai" class="mobile-nav-item" data-target="self-study/ai">
-                            <i data-lucide="bot"></i>
-                            <span data-i18n="nav.ai">Using AI</span>
-                        </a>
-                        <a href="/resources" class="mobile-nav-item" data-target="resources">
-                            <i data-lucide="link"></i>
-                            <span data-i18n="nav.resources">Resources</span>
+                        <div class="mobile-nav-group">
+                            <div class="mobile-nav-row">
+                                <a href="/introduction" class="mobile-nav-item" data-target="introduction">
+                                    <i data-lucide="book-open"></i>
+                                    <span id="menu-introduction" data-i18n="nav.introduction">Introduction</span>
+                                </a>
+                                <button class="mobile-nav-expand" aria-expanded="false" aria-controls="menu-introduction-list" aria-labelledby="menu-introduction">
+                                    <i data-lucide="chevron-down"></i>
+                                </button>
+                            </div>
+                            <div class="mobile-nav-sub" id="menu-introduction-list" hidden>
+                                <a href="/introduction/jlpt" class="mobile-nav-item" data-target="introduction/jlpt">
+                                    <i data-lucide="info"></i>
+                                    <span data-i18n="nav.jlptInfo">What is JLPT?</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="mobile-nav-group">
+                            <div class="mobile-nav-row">
+                                <a href="/kana" class="mobile-nav-item" data-target="kana">
+                                    <i data-lucide="grid-3x3"></i>
+                                    <span id="menu-kana" data-i18n="nav.kana">Hiragana & Katakana</span>
+                                </a>
+                                <button class="mobile-nav-expand" aria-expanded="false" aria-controls="menu-kana-list" aria-labelledby="menu-kana">
+                                    <i data-lucide="chevron-down"></i>
+                                </button>
+                            </div>
+                            <div class="mobile-nav-sub" id="menu-kana-list" hidden>
+                                <a href="/kana/long-vowel" class="mobile-nav-item" data-target="kana/long-vowel">
+                                    <i data-lucide="volume-2"></i>
+                                    <span data-i18n="nav.longVowelNav">Long Vowel</span>
+                                </a>
+                                <a href="/kana/tenten-maru" class="mobile-nav-item" data-target="kana/tenten-maru">
+                                    <i data-lucide="circle-dot"></i>
+                                    <span data-i18n="nav.tentenMaruNav">Tenten & Maru</span>
+                                </a>
+                                <a href="/kana/small-characters" class="mobile-nav-item" data-target="kana/small-characters">
+                                    <i data-lucide="link"></i>
+                                    <span data-i18n="nav.smallKanaNav">Small Characters</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="mobile-nav-group">
+                            <div class="mobile-nav-row">
+                                <a href="/kanji-rules" class="mobile-nav-item" data-target="kanji-rules">
+                                    <i data-lucide="type"></i>
+                                    <span id="menu-kanji-rules" data-i18n="nav.kanjiRules">Kanji</span>
+                                </a>
+                                <button class="mobile-nav-expand" aria-expanded="false" aria-controls="menu-kanji-rules-list" aria-labelledby="menu-kanji-rules">
+                                    <i data-lucide="chevron-down"></i>
+                                </button>
+                            </div>
+                            <div class="mobile-nav-sub" id="menu-kanji-rules-list" hidden>
+                                <a href="/kanji/radical" class="mobile-nav-item" data-target="kanji/radical">
+                                    <i data-lucide="book-open"></i>
+                                    <span data-i18n="radical.radicalTitle">Radical</span>
+                                </a>
+                                <a href="/kanji/stroke-order" class="mobile-nav-item" data-target="kanji/stroke-order">
+                                    <i data-lucide="pen-tool"></i>
+                                    <span data-i18n="strokeOrder.strokeOrderTitle">Stroke Order</span>
+                                </a>
+                                <a href="/kanji/kanji-names" class="mobile-nav-item" data-target="kanji/kanji-names">
+                                    <i data-lucide="user"></i>
+                                    <span data-i18n="kanjiInNames.kanjiInNamesTitle">Kanji in Names</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="mobile-nav-group">
+                            <div class="mobile-nav-row">
+                                <a href="/self-study" class="mobile-nav-item" data-target="self-study">
+                                    <i data-lucide="graduation-cap"></i>
+                                    <span id="menu-self-study" data-i18n="nav.selfStudy">Self Study Guide</span>
+                                </a>
+                                <button class="mobile-nav-expand" aria-expanded="false" aria-controls="menu-self-study-list" aria-labelledby="menu-self-study">
+                                    <i data-lucide="chevron-down"></i>
+                                </button>
+                            </div>
+                            <div class="mobile-nav-sub" id="menu-self-study-list" hidden>
+                                <a href="/self-study/anki" class="mobile-nav-item" data-target="self-study/anki">
+                                    <i data-lucide="layers"></i>
+                                    <span data-i18n="nav.anki">Anki & Vocab Mining</span>
+                                </a>
+                                <a href="/self-study/immersion" class="mobile-nav-item" data-target="self-study/immersion">
+                                    <i data-lucide="brain"></i>
+                                    <span data-i18n="nav.immersion">Comprehensible Input & Immersion</span>
+                                </a>
+                                <a href="/self-study/ai" class="mobile-nav-item" data-target="self-study/ai">
+                                    <i data-lucide="bot"></i>
+                                    <span data-i18n="nav.ai">Using AI</span>
+                                </a>
+                                <a href="/resources" class="mobile-nav-item" data-target="resources">
+                                    <i data-lucide="link"></i>
+                                    <span data-i18n="nav.resources">Resources</span>
+                                </a>
+                            </div>
+                        </div>
+                        <a href="/kelas" class="mobile-nav-item" data-target="kelas">
+                            <i data-lucide="users"></i>
+                            <span data-i18n="nav.classes">Kelas</span>
                         </a>
                         <a href="/blog" class="mobile-nav-item" data-target="blog">
                             <i data-lucide="book-open"></i>
@@ -297,7 +344,7 @@
                         <div class="mobile-nav-footer">
                             <a href="https://ko-fi.com/uthmannn_" target="_blank" rel="noopener" class="mobile-nav-kofi">
                                 <i data-lucide="coffee"></i>
-                                <span>Donate</span>
+                                <span data-i18n="nav.donate">Sokong</span>
                             </a>
                             <button class="mobile-nav-lang-toggle" id="mobile-lang-toggle">
                                 <i data-lucide="globe"></i>
@@ -318,17 +365,18 @@
                 <div class="footer-content">
                     <div class="footer-brand">
                         <div class="footer-logo">
-                            <span class="logo-icon">あ</span>
+                            <img src="/logo.svg" alt="" class="logo-icon" width="36" height="36">
                             <span class="logo-text">Asas<span>Jepun</span></span>
                         </div>
                         <p class="footer-tagline" data-i18n="footer.tagline">Learn Japanese the right way</p>
                     </div>
                     <div class="footer-links">
-                        <a href="/about" data-target="about">About</a>
-                        <a href="/resources" data-target="resources">Resources</a>
-                        <a href="/blog" data-target="blog">Blog</a>
-                        <a href="/privacy-policy" data-target="privacy-policy">Privacy Policy</a>
-                        <a href="/terms" data-target="terms">Terms</a>
+                        <a href="/kelas" data-target="kelas" data-i18n="nav.classes">Kelas</a>
+                        <a href="/about" data-target="about" data-i18n="nav.about">About</a>
+                        <a href="/resources" data-target="resources" data-i18n="nav.resources">Resources</a>
+                        <a href="/blog" data-target="blog" data-i18n="nav.blogCulture">Blog</a>
+                        <a href="/privacy-policy" data-target="privacy-policy" data-i18n="privacyPolicy.title">Privacy Policy</a>
+                        <a href="/terms" data-target="terms" data-i18n="terms.title">Terms</a>
                     </div>
                     <p class="footer-copyright">&copy; 2026 AsasJepun. All rights reserved.</p>
                 </div>
@@ -344,44 +392,8 @@
                 <i data-lucide="x"></i>
             </button>
             <div class="signup-modal-body">
-                <!-- Class Info Screen (shown first) -->
-                <div class="class-info-screen" id="class-info-screen">
-                    <h2 class="signup-title" data-i18n="signup.classInfoTitle">Japanese Classes with Uthman</h2>
-                    <p class="signup-subtitle" data-i18n="signup.classInfoSubtitle">Personalized 1-on-1 or group lessons tailored to your goals</p>
-                    <p class="class-info-desc" data-i18n="signup.classInfoDesc">Whether you're starting from zero or picking up where you left off, I'll help you build a solid foundation in Japanese.</p>
-
-                    <div class="class-info-includes">
-                        <h4 data-i18n="signup.classInfoIncludesTitle">What You Get</h4>
-                        <ul>
-                            <li data-i18n="signup.classInfoIncludes1">Customized lessons based on your level and goals</li>
-                            <li data-i18n="signup.classInfoIncludes2">Homework and feedback after every class</li>
-                            <li data-i18n="signup.classInfoIncludes3">Support between classes via WhatsApp</li>
-                            <li data-i18n="signup.classInfoIncludes4">Resources and materials provided</li>
-                        </ul>
-                    </div>
-
-                    <div class="class-info-pricing">
-                        <h4 data-i18n="signup.classInfoPricingTitle">Pricing</h4>
-                        <div class="pricing-cards">
-                            <div class="pricing-card">
-                                <span class="pricing-title" data-i18n="signup.classInfo1on1">1-on-1 Class</span>
-                                <span class="pricing-price" data-i18n="signup.classInfo1on1Price">RM200/month</span>
-                                <span class="pricing-desc" data-i18n="signup.classInfo1on1Desc">4 classes per month, personalized attention</span>
-                            </div>
-                            <div class="pricing-card">
-                                <span class="pricing-title" data-i18n="signup.classInfoGroup">Group Class</span>
-                                <span class="pricing-price" data-i18n="signup.classInfoGroupPrice">RM150/month</span>
-                                <span class="pricing-desc" data-i18n="signup.classInfoGroupDesc">4 classes per month, learn with others</span>
-                            </div>
-                        </div>
-                        <p class="class-info-note" data-i18n="signup.classInfoNote">All classes are conducted online via Google Meet</p>
-                    </div>
-
-                    <button type="button" class="next-btn" id="class-info-start-btn" data-i18n="signup.classInfoStartBtn">Start Registration</button>
-                </div>
-
-                <!-- Registration Form (hidden initially) -->
-                <div class="signup-form-wrapper" id="signup-form-wrapper" style="display: none;">
+                <!-- Registration Form -->
+                <div class="signup-form-wrapper" id="signup-form-wrapper">
                     <h2 class="signup-title" data-i18n="signup.title">Want to learn Japanese?</h2>
                     <p class="signup-subtitle" data-i18n="signup.subtitle">Fill out the form and I'll contact you within 24 hours</p>
                 <form id="signup-form" class="signup-form">
@@ -399,11 +411,11 @@
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="signup-name" class="required" data-i18n="signup.name">Name</label>
-                                <input type="text" id="signup-name" name="name" required placeholder="Your name">
+                                <input type="text" id="signup-name" name="name" required placeholder="Your name" data-i18n-placeholder="signup.form.namePh">
                             </div>
                             <div class="form-group">
                                 <label for="signup-age" class="required" data-i18n="signup.age">Age</label>
-                                <input type="text" id="signup-age" name="age" required placeholder="Your age">
+                                <input type="text" id="signup-age" name="age" required placeholder="Your age" data-i18n-placeholder="signup.form.agePh">
                             </div>
                         </div>
                         <div class="form-group">
@@ -411,9 +423,9 @@
                             <input type="tel" id="signup-phone" name="phone" required placeholder="012-345 6789" pattern="[0-9\-\s\+]{8,20}" maxlength="20">
                         </div>
                         <div class="form-group">
-                            <label class="required">Current Japanese Level</label>
+                            <label class="required" data-i18n="signup.form.level">Current Japanese Level</label>
                             <div class="card-selector" data-name="level">
-                                <button type="button" class="card-option" value="beginner">Complete Beginner</button>
+                                <button type="button" class="card-option" value="beginner" data-i18n="signup.form.beginner">Complete Beginner</button>
                                 <button type="button" class="card-option" value="n5">N5</button>
                                 <button type="button" class="card-option" value="n4">N4</button>
                                 <button type="button" class="card-option" value="n3">N3</button>
@@ -421,15 +433,15 @@
                             <input type="hidden" name="level" id="signup-level">
                         </div>
                         <div class="form-group">
-                            <label class="required">Class Type</label>
+                            <label class="required" data-i18n="signup.form.classType">Class Type</label>
                             <div class="card-selector" data-name="classType">
                                 <button type="button" class="card-option" value="1on1">
-                                    <span class="card-title">1 on 1</span>
-                                    <span class="card-sub">RM200/month</span>
+                                    <span class="card-title" data-i18n="signup.form.oneOnOne">1 on 1</span>
+                                    <span class="card-sub" data-i18n="signup.classInfo1on1Price">RM200/month</span>
                                 </button>
                                 <button type="button" class="card-option" value="group">
-                                    <span class="card-title">Group</span>
-                                    <span class="card-sub">RM150/month</span>
+                                    <span class="card-title" data-i18n="signup.form.group">Group</span>
+                                    <span class="card-sub" data-i18n="signup.classInfoGroupPrice">RM150/month</span>
                                 </button>
                             </div>
                             <input type="hidden" name="classType" id="signup-class-type">
@@ -447,7 +459,7 @@
                                     <span>10pm</span>
                                 </div>
                                 <div class="schedule-row">
-                                    <span class="day-label">Mon</span>
+                                    <span class="day-label" data-i18n="signup.form.mon">Mon</span>
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Monday-10am"></label>
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Monday-12pm"></label>
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Monday-2pm"></label>
@@ -456,7 +468,7 @@
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Monday-10pm"></label>
                                 </div>
                                 <div class="schedule-row">
-                                    <span class="day-label">Tue</span>
+                                    <span class="day-label" data-i18n="signup.form.tue">Tue</span>
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Tuesday-10am"></label>
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Tuesday-12pm"></label>
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Tuesday-2pm"></label>
@@ -465,7 +477,7 @@
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Tuesday-10pm"></label>
                                 </div>
                                 <div class="schedule-row">
-                                    <span class="day-label">Wed</span>
+                                    <span class="day-label" data-i18n="signup.form.wed">Wed</span>
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Wednesday-10am"></label>
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Wednesday-12pm"></label>
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Wednesday-2pm"></label>
@@ -474,7 +486,7 @@
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Wednesday-10pm"></label>
                                 </div>
                                 <div class="schedule-row">
-                                    <span class="day-label">Thu</span>
+                                    <span class="day-label" data-i18n="signup.form.thu">Thu</span>
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Thursday-10am"></label>
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Thursday-12pm"></label>
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Thursday-2pm"></label>
@@ -483,7 +495,7 @@
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Thursday-10pm"></label>
                                 </div>
                                 <div class="schedule-row">
-                                    <span class="day-label">Sat</span>
+                                    <span class="day-label" data-i18n="signup.form.sat">Sat</span>
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Saturday-10am"></label>
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Saturday-12pm"></label>
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Saturday-2pm"></label>
@@ -492,7 +504,7 @@
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Saturday-10pm"></label>
                                 </div>
                                 <div class="schedule-row">
-                                    <span class="day-label">Sun</span>
+                                    <span class="day-label" data-i18n="signup.form.sun">Sun</span>
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Sunday-10am"></label>
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Sunday-12pm"></label>
                                     <label class="checkbox-label"><input type="checkbox" name="schedule" value="Sunday-2pm"></label>
@@ -507,70 +519,70 @@
                     <!-- Section 2: Background & Experience -->
                     <div class="form-section" data-section="2">
                         <div class="form-group">
-                            <label class="required">Have you studied Japanese before?</label>
+                            <label class="required" data-i18n="signup.form.studiedBefore">Have you studied Japanese before?</label>
                             <div class="card-selector" data-name="studiedBefore">
-                                <button type="button" class="card-option" value="yes">Yes</button>
-                                <button type="button" class="card-option" value="no">No</button>
+                                <button type="button" class="card-option" value="yes" data-i18n="signup.form.yes">Yes</button>
+                                <button type="button" class="card-option" value="no" data-i18n="signup.form.no">No</button>
                             </div>
                             <input type="hidden" name="studiedBefore">
                         </div>
                         <div class="form-group sub-field" id="studiedDurationGroup" style="display:none;">
-                            <label>How long did you study?</label>
+                            <label data-i18n="signup.form.studiedDuration">How long did you study?</label>
                             <div class="card-selector compact" data-name="studiedDuration">
-                                <button type="button" class="card-option" value="less-3m">&lt; 3 months</button>
-                                <button type="button" class="card-option" value="3-6m">3-6 months</button>
-                                <button type="button" class="card-option" value="6-12m">6-12 months</button>
-                                <button type="button" class="card-option" value="1y+">1+ year</button>
+                                <button type="button" class="card-option" value="less-3m" data-i18n="signup.form.under3m">&lt; 3 months</button>
+                                <button type="button" class="card-option" value="3-6m" data-i18n="signup.form.m3to6">3-6 months</button>
+                                <button type="button" class="card-option" value="6-12m" data-i18n="signup.form.m6to12">6-12 months</button>
+                                <button type="button" class="card-option" value="1y+" data-i18n="signup.form.over1y">1+ year</button>
                             </div>
                             <input type="hidden" name="studiedDuration">
                         </div>
                         <div class="form-group sub-field" id="studiedMethodsGroup" style="display:none;">
-                            <label>What did you use?</label>
+                            <label data-i18n="signup.form.studiedMethods">What did you use?</label>
                             <div class="chip-selector" data-name="studiedMethods">
-                                <button type="button" class="chip-option" value="textbooks">Textbooks</button>
-                                <button type="button" class="chip-option" value="apps">Apps</button>
+                                <button type="button" class="chip-option" value="textbooks" data-i18n="signup.form.textbooks">Textbooks</button>
+                                <button type="button" class="chip-option" value="apps" data-i18n="signup.form.apps">Apps</button>
                                 <button type="button" class="chip-option" value="youtube">YouTube</button>
-                                <button type="button" class="chip-option" value="school">School / Course</button>
-                                <button type="button" class="chip-option" value="tutor">Tutor</button>
+                                <button type="button" class="chip-option" value="school" data-i18n="signup.form.school">School / Course</button>
+                                <button type="button" class="chip-option" value="tutor" data-i18n="signup.form.tutor">Tutor</button>
                                 <button type="button" class="chip-option" value="anime">Anime / Manga</button>
-                                <button type="button" class="chip-option" value="other">Other</button>
+                                <button type="button" class="chip-option" value="other" data-i18n="signup.form.other">Other</button>
                             </div>
                             <input type="hidden" name="studiedMethods">
                             <div class="sub-field" id="studiedMethodsOtherGroup" style="display:none;">
-                                <input type="text" name="studiedMethodsOther" placeholder="Tell me more..." class="sub-text-input">
+                                <input type="text" name="studiedMethodsOther" placeholder="Tell me more..." data-i18n-placeholder="signup.form.morePh" class="sub-text-input">
                             </div>
                         </div>
                         <div class="form-group">
-                            <label>Have you taken JLPT?</label>
+                            <label data-i18n="signup.form.jlptTaken">Have you taken JLPT?</label>
                             <div class="card-selector" data-name="jlptTaken">
-                                <button type="button" class="card-option" value="yes">Yes</button>
-                                <button type="button" class="card-option" value="no">No</button>
+                                <button type="button" class="card-option" value="yes" data-i18n="signup.form.yes">Yes</button>
+                                <button type="button" class="card-option" value="no" data-i18n="signup.form.no">No</button>
                             </div>
                             <input type="hidden" name="jlptTaken">
                         </div>
                         <div class="form-group sub-field" id="jlptLevelGroup" style="display:none;">
-                            <label>What level did you pass?</label>
+                            <label data-i18n="signup.form.jlptLevel">What level did you pass?</label>
                             <div class="card-selector compact" data-name="jlptLevel">
                                 <button type="button" class="card-option" value="n5">N5</button>
                                 <button type="button" class="card-option" value="n4">N4</button>
                                 <button type="button" class="card-option" value="n3">N3</button>
                                 <button type="button" class="card-option" value="n2">N2</button>
                                 <button type="button" class="card-option" value="n1">N1</button>
-                                <button type="button" class="card-option" value="none">Didn't pass</button>
+                                <button type="button" class="card-option" value="none" data-i18n="signup.form.notPassed">Didn't pass</button>
                             </div>
                             <input type="hidden" name="jlptLevel">
                         </div>
                         <div class="form-group">
-                            <label>What Japanese content do you consume?</label>
+                            <label data-i18n="signup.form.exposure">What Japanese content do you consume?</label>
                             <div class="chip-selector" data-name="exposure">
                                 <button type="button" class="chip-option" value="anime">Anime</button>
                                 <button type="button" class="chip-option" value="manga">Manga</button>
-                                <button type="button" class="chip-option" value="drama">J-Drama</button>
-                                <button type="button" class="chip-option" value="music">J-Pop / Music</button>
-                                <button type="button" class="chip-option" value="games">Games</button>
+                                <button type="button" class="chip-option" value="drama" data-i18n="signup.form.drama">J-Drama</button>
+                                <button type="button" class="chip-option" value="music" data-i18n="signup.form.music">J-Pop / Music</button>
+                                <button type="button" class="chip-option" value="games" data-i18n="signup.form.games">Games</button>
                                 <button type="button" class="chip-option" value="youtube">YouTube</button>
                                 <button type="button" class="chip-option" value="vtubers">VTubers</button>
-                                <button type="button" class="chip-option" value="travel">Travel to Japan</button>
+                                <button type="button" class="chip-option" value="travel" data-i18n="signup.form.travelJapan">Travel to Japan</button>
                             </div>
                             <input type="hidden" name="exposure">
                         </div>
@@ -579,55 +591,55 @@
                     <!-- Section 3: Motivation & Goals -->
                     <div class="form-section" data-section="3">
                         <div class="form-group">
-                            <label class="required">Why do you want to learn Japanese?</label>
+                            <label class="required" data-i18n="signup.form.why">Why do you want to learn Japanese?</label>
                             <div class="chip-selector" data-name="whyJapanese">
                                 <button type="button" class="chip-option" value="anime">Anime / Manga</button>
-                                <button type="button" class="chip-option" value="travel">Travel</button>
-                                <button type="button" class="chip-option" value="work">Work / Career</button>
-                                <button type="button" class="chip-option" value="university">University</button>
-                                <button type="button" class="chip-option" value="culture">Culture</button>
-                                <button type="button" class="chip-option" value="friends">Friends / Family</button>
-                                <button type="button" class="chip-option" value="other">Other</button>
+                                <button type="button" class="chip-option" value="travel" data-i18n="signup.form.travel">Travel</button>
+                                <button type="button" class="chip-option" value="work" data-i18n="signup.form.career">Work / Career</button>
+                                <button type="button" class="chip-option" value="university" data-i18n="signup.form.university">University</button>
+                                <button type="button" class="chip-option" value="culture" data-i18n="signup.form.culture">Culture</button>
+                                <button type="button" class="chip-option" value="friends" data-i18n="signup.form.friends">Friends / Family</button>
+                                <button type="button" class="chip-option" value="other" data-i18n="signup.form.other">Other</button>
                             </div>
                             <input type="hidden" name="whyJapanese">
                             <div class="sub-field" id="whyJapaneseOtherGroup" style="display:none;">
-                                <input type="text" name="whyJapaneseOther" placeholder="Tell me more..." class="sub-text-input">
+                                <input type="text" name="whyJapaneseOther" placeholder="Tell me more..." data-i18n-placeholder="signup.form.morePh" class="sub-text-input">
                             </div>
                         </div>
                         <div class="form-group">
-                            <label class="required">What is your main goal?</label>
+                            <label class="required" data-i18n="signup.form.goal">What is your main goal?</label>
                             <div class="card-selector" data-name="goal">
-                                <button type="button" class="card-option" value="jlpt">Pass JLPT</button>
-                                <button type="button" class="card-option" value="fluency">Conversational Fluency</button>
-                                <button type="button" class="card-option" value="travel">Travel / Live in Japan</button>
-                                <button type="button" class="card-option" value="work">Work / Business</button>
-                                <button type="button" class="card-option" value="anime">Understand Anime Raw</button>
-                                <button type="button" class="card-option" value="other">Other</button>
+                                <button type="button" class="card-option" value="jlpt" data-i18n="signup.form.goalJlpt">Pass JLPT</button>
+                                <button type="button" class="card-option" value="fluency" data-i18n="signup.form.goalFluency">Conversational Fluency</button>
+                                <button type="button" class="card-option" value="travel" data-i18n="signup.form.goalTravel">Travel / Live in Japan</button>
+                                <button type="button" class="card-option" value="work" data-i18n="signup.form.goalWork">Work / Business</button>
+                                <button type="button" class="card-option" value="anime" data-i18n="signup.form.goalAnime">Understand Anime Raw</button>
+                                <button type="button" class="card-option" value="other" data-i18n="signup.form.other">Other</button>
                             </div>
                             <input type="hidden" name="goal">
                             <div class="sub-field" id="goalOtherGroup" style="display:none;">
-                                <input type="text" name="goalOther" placeholder="Tell me more..." class="sub-text-input">
+                                <input type="text" name="goalOther" placeholder="Tell me more..." data-i18n-placeholder="signup.form.morePh" class="sub-text-input">
                             </div>
                         </div>
                         <div class="form-group">
-                            <label class="required">Study hours per week?</label>
+                            <label class="required" data-i18n="signup.form.studyHours">Study hours per week?</label>
                             <div class="card-selector compact" data-name="studyHours">
-                                <button type="button" class="card-option" value="1-3">1-3 hrs</button>
-                                <button type="button" class="card-option" value="4-7">4-7 hrs</button>
-                                <button type="button" class="card-option" value="8-14">8-14 hrs</button>
-                                <button type="button" class="card-option" value="15+">15+ hrs</button>
+                                <button type="button" class="card-option" value="1-3" data-i18n="signup.form.h1">1-3 hrs</button>
+                                <button type="button" class="card-option" value="4-7" data-i18n="signup.form.h4">4-7 hrs</button>
+                                <button type="button" class="card-option" value="8-14" data-i18n="signup.form.h8">8-14 hrs</button>
+                                <button type="button" class="card-option" value="15+" data-i18n="signup.form.h15">15+ hrs</button>
                             </div>
                             <input type="hidden" name="studyHours">
                         </div>
                         <div class="form-group">
-                            <label>Learning activities you enjoy?</label>
+                            <label data-i18n="signup.form.activities">Learning activities you enjoy?</label>
                             <div class="chip-selector" data-name="activities">
-                                <button type="button" class="chip-option" value="reading">Reading</button>
-                                <button type="button" class="chip-option" value="listening">Listening</button>
-                                <button type="button" class="chip-option" value="speaking">Speaking</button>
-                                <button type="button" class="chip-option" value="writing">Writing</button>
-                                <button type="button" class="chip-option" value="flashcards">Flashcards</button>
-                                <button type="button" class="chip-option" value="watching">Watching</button>
+                                <button type="button" class="chip-option" value="reading" data-i18n="signup.form.reading">Reading</button>
+                                <button type="button" class="chip-option" value="listening" data-i18n="signup.form.listening">Listening</button>
+                                <button type="button" class="chip-option" value="speaking" data-i18n="signup.form.speaking">Speaking</button>
+                                <button type="button" class="chip-option" value="writing" data-i18n="signup.form.writing">Writing</button>
+                                <button type="button" class="chip-option" value="flashcards" data-i18n="signup.form.flashcards">Flashcards</button>
+                                <button type="button" class="chip-option" value="watching" data-i18n="signup.form.watching">Watching</button>
                             </div>
                             <input type="hidden" name="activities">
                         </div>
@@ -636,57 +648,57 @@
                     <!-- Section 4: Mindset & Expectations -->
                     <div class="form-section" data-section="4">
                         <div class="form-group">
-                            <label class="required">Have you tried learning and quit before?</label>
+                            <label class="required" data-i18n="signup.form.quitBefore">Have you tried learning and quit before?</label>
                             <div class="card-selector" data-name="quitBefore">
-                                <button type="button" class="card-option" value="yes">Yes</button>
-                                <button type="button" class="card-option" value="no">No</button>
+                                <button type="button" class="card-option" value="yes" data-i18n="signup.form.yes">Yes</button>
+                                <button type="button" class="card-option" value="no" data-i18n="signup.form.no">No</button>
                             </div>
                             <input type="hidden" name="quitBefore">
                         </div>
                         <div class="form-group sub-field" id="quitReasonGroup" style="display:none;">
-                            <label>Why do you think you quit?</label>
+                            <label data-i18n="signup.form.quitReason">Why do you think you quit?</label>
                             <div class="chip-selector" data-name="quitReason">
-                                <button type="button" class="chip-option" value="nostructure">No structure</button>
-                                <button type="button" class="chip-option" value="motivation">Lost motivation</button>
-                                <button type="button" class="chip-option" value="toohard">Too hard</button>
-                                <button type="button" class="chip-option" value="notime">No time</button>
-                                <button type="button" class="chip-option" value="noimmersion">Not enough immersion</button>
-                                <button type="button" class="chip-option" value="other">Other</button>
+                                <button type="button" class="chip-option" value="nostructure" data-i18n="signup.form.quitStructure">No structure</button>
+                                <button type="button" class="chip-option" value="motivation" data-i18n="signup.form.quitMotivation">Lost motivation</button>
+                                <button type="button" class="chip-option" value="toohard" data-i18n="signup.form.quitHard">Too hard</button>
+                                <button type="button" class="chip-option" value="notime" data-i18n="signup.form.quitTime">No time</button>
+                                <button type="button" class="chip-option" value="noimmersion" data-i18n="signup.form.quitImmersion">Not enough immersion</button>
+                                <button type="button" class="chip-option" value="other" data-i18n="signup.form.other">Other</button>
                             </div>
                             <input type="hidden" name="quitReason">
                             <div class="sub-field" id="quitReasonOtherGroup" style="display:none;">
-                                <input type="text" name="quitReasonOther" placeholder="Tell me what happened..." class="sub-text-input">
+                                <input type="text" name="quitReasonOther" placeholder="Tell me what happened..." data-i18n-placeholder="signup.form.quitPh" class="sub-text-input">
                             </div>
                         </div>
                         <div class="form-group">
-                            <label>What challenges do you expect?</label>
+                            <label data-i18n="signup.form.challenges">What challenges do you expect?</label>
                             <div class="chip-selector" data-name="challenges">
                                 <button type="button" class="chip-option" value="kanji">Kanji</button>
-                                <button type="button" class="chip-option" value="vocab">Vocabulary</button>
-                                <button type="button" class="chip-option" value="grammar">Grammar</button>
-                                <button type="button" class="chip-option" value="listening">Listening</button>
-                                <button type="button" class="chip-option" value="speaking">Speaking</button>
-                                <button type="button" class="chip-option" value="consistency">Staying consistent</button>
-                                <button type="button" class="chip-option" value="other">Other</button>
+                                <button type="button" class="chip-option" value="vocab" data-i18n="signup.form.vocab">Vocabulary</button>
+                                <button type="button" class="chip-option" value="grammar" data-i18n="signup.form.grammar">Grammar</button>
+                                <button type="button" class="chip-option" value="listening" data-i18n="signup.form.listening">Listening</button>
+                                <button type="button" class="chip-option" value="speaking" data-i18n="signup.form.speaking">Speaking</button>
+                                <button type="button" class="chip-option" value="consistency" data-i18n="signup.form.consistency">Staying consistent</button>
+                                <button type="button" class="chip-option" value="other" data-i18n="signup.form.other">Other</button>
                             </div>
                             <input type="hidden" name="challenges">
                             <div class="sub-field" id="challengesOtherGroup" style="display:none;">
-                                <input type="text" name="challengesOther" placeholder="Tell me more..." class="sub-text-input">
+                                <input type="text" name="challengesOther" placeholder="Tell me more..." data-i18n-placeholder="signup.form.morePh" class="sub-text-input">
                             </div>
                         </div>
                         <div class="form-group">
-                            <label>What do you expect from class?</label>
+                            <label data-i18n="signup.form.expectations">What do you expect from class?</label>
                             <div class="chip-selector" data-name="expectations">
-                                <button type="button" class="chip-option" value="structure">Structured lessons</button>
-                                <button type="button" class="chip-option" value="homework">Homework</button>
-                                <button type="button" class="chip-option" value="feedback">Feedback</button>
-                                <button type="button" class="chip-option" value="speaking">Speaking practice</button>
-                                <button type="button" class="chip-option" value="immersion">Immersion activities</button>
-                                <button type="button" class="chip-option" value="other">Other</button>
+                                <button type="button" class="chip-option" value="structure" data-i18n="signup.form.expStructure">Structured lessons</button>
+                                <button type="button" class="chip-option" value="homework" data-i18n="signup.form.expHomework">Homework</button>
+                                <button type="button" class="chip-option" value="feedback" data-i18n="signup.form.expFeedback">Feedback</button>
+                                <button type="button" class="chip-option" value="speaking" data-i18n="signup.form.expSpeaking">Speaking practice</button>
+                                <button type="button" class="chip-option" value="immersion" data-i18n="signup.form.expImmersion">Immersion activities</button>
+                                <button type="button" class="chip-option" value="other" data-i18n="signup.form.other">Other</button>
                             </div>
                             <input type="hidden" name="expectations">
                             <div class="sub-field" id="expectationsOtherGroup" style="display:none;">
-                                <input type="text" name="expectationsOther" placeholder="Tell me more..." class="sub-text-input">
+                                <input type="text" name="expectationsOther" placeholder="Tell me more..." data-i18n-placeholder="signup.form.morePh" class="sub-text-input">
                             </div>
                         </div>
                     </div>
@@ -694,35 +706,35 @@
                     <!-- Section 5: End -->
                     <div class="form-section" data-section="5">
                         <div class="form-group">
-                            <label class="required">How did you find out about this class?</label>
+                            <label class="required" data-i18n="signup.form.referral">How did you find out about this class?</label>
                             <div class="card-selector compact" data-name="referral">
                                 <button type="button" class="card-option" value="instagram">IG</button>
                                 <button type="button" class="card-option" value="threads">Threads</button>
                                 <button type="button" class="card-option" value="twitter">X / Twitter</button>
                                 <button type="button" class="card-option" value="youtube">YouTube</button>
-                                <button type="button" class="card-option" value="friend">Friend</button>
+                                <button type="button" class="card-option" value="friend" data-i18n="signup.form.friend">Friend</button>
                                 <button type="button" class="card-option" value="google">Google</button>
-                                <button type="button" class="card-option" value="other">Other</button>
+                                <button type="button" class="card-option" value="other" data-i18n="signup.form.other">Other</button>
                             </div>
                             <input type="hidden" name="referral">
                             <div class="sub-field" id="referralOtherGroup" style="display:none;">
-                                <input type="text" name="referralOther" placeholder="Where from?" class="sub-text-input">
+                                <input type="text" name="referralOther" placeholder="Where from?" data-i18n-placeholder="signup.form.referralPh" class="sub-text-input">
                             </div>
                         </div>
                         <div class="form-group">
-                            <label for="signup-questions">Any questions for me?</label>
-                            <textarea id="signup-questions" name="questions" rows="3" placeholder="Ask me anything..."></textarea>
+                            <label for="signup-questions" data-i18n="signup.form.questions">Any questions for me?</label>
+                            <textarea id="signup-questions" name="questions" rows="3" placeholder="Ask me anything..." data-i18n-placeholder="signup.form.questionsPh"></textarea>
                         </div>
                         <div class="form-group">
-                            <label for="signup-notes">Anything else you want to share?</label>
-                            <textarea id="signup-notes" name="notes" rows="3" placeholder="Final thoughts, special circumstances, etc."></textarea>
+                            <label for="signup-notes" data-i18n="signup.form.notes">Anything else you want to share?</label>
+                            <textarea id="signup-notes" name="notes" rows="3" placeholder="Final thoughts, special circumstances, etc." data-i18n-placeholder="signup.form.notesPh"></textarea>
                         </div>
                     </div>
 
                     <!-- Navigation -->
                     <div class="form-nav">
-                        <button type="button" class="form-nav-btn back-btn" id="form-back-btn" style="display:none;">Back</button>
-                        <button type="button" class="form-nav-btn next-btn" id="form-next-btn">Next</button>
+                        <button type="button" class="form-nav-btn back-btn" id="form-back-btn" style="display:none;" data-i18n="signup.form.back">Back</button>
+                        <button type="button" class="form-nav-btn next-btn" id="form-next-btn" data-i18n="signup.form.next">Next</button>
                         <button type="submit" class="form-nav-btn submit-btn" id="form-submit-btn" style="display:none;" data-i18n="signup.submit">Submit</button>
                     </div>
                 </form>

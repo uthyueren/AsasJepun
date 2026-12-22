@@ -71,6 +71,10 @@ export const PAGES = {
     my: ['Roadmap Belajar Bahasa Jepun: Kosong ke N1 | AsasJepun', 'Laluan pembelajaran bahasa Jepun langkah demi langkah, dari hiragana hingga JLPT N1, dengan anggaran masa untuk setiap fasa.'],
     en: ['Japanese Learning Roadmap: Zero to N1 | AsasJepun', 'A step-by-step Japanese roadmap from hiragana to JLPT N1, with an estimated time for every phase.'],
   },
+  'kelas': {
+    my: ['Kelas Bahasa Jepun Online: 1-on-1 & Berkumpulan | AsasJepun', 'Kelas bahasa Jepun online dengan Uthman untuk pemula di Malaysia. 1-on-1 RM200 atau berkumpulan RM150 sebulan, 4 kelas sebulan melalui Google Meet.'],
+    en: ['Online Japanese Classes in Malaysia: 1-on-1 & Group | AsasJepun', 'Online Japanese classes with Uthman for beginners in Malaysia. 1-on-1 for RM200 or group for RM150 a month, with 4 classes a month on Google Meet.'],
+  },
   'resources': {
     my: ['Sumber Belajar Bahasa Jepun Terbaik | AsasJepun', 'Kamus, apps, deck Anki, podcast, website dan channel YouTube pilihan untuk belajar bahasa Jepun.'],
     en: ['Best Resources to Learn Japanese | AsasJepun', 'Hand-picked dictionaries, apps, Anki tools, podcasts, websites and YouTube channels for learning Japanese.'],
@@ -140,7 +144,11 @@ export function pageMeta(route, lang, post = null) {
 }
 
 function structuredData(route, lang, title, description, post) {
-  const org = { '@type': 'Organization', name: 'AsasJepun', url: SITE_URL + '/' };
+  const org = {
+    '@type': 'Organization', '@id': SITE_URL + '/#org', name: 'AsasJepun', url: SITE_URL + '/',
+    logo: SITE_URL + '/logo.png',
+    sameAs: ['https://www.threads.com/@uthmannn_', 'https://linktr.ee/uthmannn_', 'https://ko-fi.com/uthmannn_'],
+  };
   const url = pageUrl(route, lang);
   if (route === 'home') {
     return { '@context': 'https://schema.org', '@type': 'WebSite', name: 'AsasJepun', url, description, inLanguage: htmlLang(lang), publisher: org };
@@ -154,6 +162,14 @@ function structuredData(route, lang, title, description, post) {
     '@type': 'BreadcrumbList',
     itemListElement: crumbs.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item })),
   }];
+  if (route === 'kelas') {
+    const offer = (name, price) => ({ '@type': 'Offer', name, price, priceCurrency: 'MYR', category: 'Subscription', url });
+    graph.push({
+      '@type': 'Course', name: name(title), description, url, provider: org, inLanguage: htmlLang(lang),
+      offers: [offer('1-on-1', '200'), offer(lang === 'en' ? 'Group' : 'Berkumpulan', '150')],
+      hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'Online', instructor: { '@type': 'Person', name: 'Uthman' } },
+    });
+  }
   if (post) {
     graph.push({
       '@type': 'BlogPosting', headline: post.title, description, url, inLanguage: htmlLang(lang),

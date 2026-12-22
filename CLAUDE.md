@@ -29,7 +29,7 @@ All share the same `app.js`, `kana-data.js`, `content.js`, `siteText.js`, and `s
 | `content.js` | CULTURE_LESSONS, BLOG_POSTS, RESOURCES, KANJI_STROKE_RULES, ANKI_CONTENT |
 | `siteText.js` | `translations` object + `t()` helper, `setLanguage()`, `getLanguage()`, `toggleLanguage()` |
 | `styles.css` | Single stylesheet |
-| `vite.config.js` | Build config — bundles `index.html` with GA4 analytics proxy for dev |
+| `vite.config.js` | Build config |
 
 ### State
 
@@ -53,6 +53,7 @@ Routes handled by `initRouter()` in `app.js`:
 | `#culture` / `#culture/<slug>` | `handleBlogCultureRoute()` |
 | `#blog` / `#blog/<slug>` | `handleBlogCultureRoute()` |
 | `#resources` | `renderResourcesView()` |
+| `/kelas` | `renderClassesView()` (class info; its buttons open the signup form) |
 | `#about` | `renderAboutView()` |
 | `#admin` | `renderAdminView()` |
 | `#new-post` | `renderPostEditorView()` |

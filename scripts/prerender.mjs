@@ -12,6 +12,8 @@ const bundle = readdirSync(join(dist, 'assets')).filter(f => f.endsWith('.js'));
 if (bundle.length !== 1) throw new Error(`Expected one JS bundle, found ${bundle.length}`);
 const code = readFileSync(join(dist, 'assets', bundle[0]), 'utf8');
 
+let seen = '';
+
 async function render(route, lang) {
   const path = localizePath(route === 'home' ? '/' : '/' + route, lang);
   const errors = [];
@@ -19,7 +21,6 @@ async function render(route, lang) {
   virtualConsole.on('jsdomError', e => errors.push(e));
   const live = new JSDOM(template, { url: SITE_URL + path, runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole });
   const { window } = live;
-  window.lucide = { createIcons() {} };
   window.fetch = () => Promise.reject(new Error('offline'));
   window.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} });
   window.Element.prototype.scrollIntoView = () => {};
@@ -32,6 +33,8 @@ async function render(route, lang) {
   const doc = out.window.document;
   const view = window.document.getElementById('app-view');
   if (!PRIVATE.includes(route)) {
+    const missing = view.querySelector('i[data-lucide]');
+    if (missing) throw new Error(`Add the icon "${missing.dataset.lucide}" to icons.mjs (${path})`);
     if (view.textContent.trim().length < 20) throw new Error(`Empty page: ${path}`);
     doc.getElementById('app-view').innerHTML = view.innerHTML;
   }
@@ -40,10 +43,13 @@ async function render(route, lang) {
   doc.querySelectorAll('[data-i18n]').forEach(el => {
     if (!el.closest('#app-view')) el.textContent = byKey.get(el.dataset.i18n);
   });
+  const hints = [...window.document.querySelectorAll('[data-i18n-placeholder]')];
+  doc.querySelectorAll('[data-i18n-placeholder]').forEach((el, i) => el.setAttribute('placeholder', hints[i].placeholder));
   doc.querySelectorAll('a[href^="/"]').forEach(a => a.setAttribute('href', localizePath(a.getAttribute('href'), lang)));
   doc.documentElement.lang = htmlLang(lang);
   doc.head.querySelectorAll('[data-seo]').forEach(el => el.remove());
   doc.head.querySelector('meta[name="viewport"]').insertAdjacentHTML('afterend', '\n    ' + headHtml(pageMeta(route, lang)));
+  seen += doc.body.textContent;
   const html = out.serialize();
   live.window.close();
   out.window.close();
@@ -63,4 +69,9 @@ for (const [route, lang] of jobs) {
 }
 writeFileSync(join(dist, 'sitemap.xml'), sitemapXml(Object.keys(PAGES).map(route => ({ route }))));
 writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+
+// Characters the hosted Japanese font does not have still show, in the device's own font
+const known = new Set(readFileSync(join(dist, '..', 'scripts', 'font-kanji.txt'), 'utf8'));
+const unknown = [...new Set(seen.match(/\p{Script=Han}/gu))].filter(c => !known.has(c) && c !== '々');
+if (unknown.length) console.warn(`! Run scripts/build-fonts.py to add: ${unknown.join('')}`);
 console.log(`✓ ${jobs.length} pages pre-rendered for search engines`);

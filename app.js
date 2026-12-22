@@ -3,6 +3,7 @@ import { KANA_DATA } from './kana-data.js';
 import { t, setLanguage, getLanguage, toggleLanguage, initI18n } from './translations/index.js';
 
 import { applyMeta, localizePath, pageMeta, routeFromPath } from './seo.mjs';
+import { lucide } from './icons.mjs';
 import { renderMarkdown } from './markdown.mjs';
 import { CULTURE_LESSONS, BLOG_POSTS, RESOURCES, KANJI_STROKE_RULES, ANKI_CONTENT } from './content.js';
 
@@ -83,6 +84,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
+let openSignup;
+
 // Header navigation events
 
 function initHeaderNav() {
@@ -134,8 +137,11 @@ function initMobileNav() {
 
 
   function openMobileNav() {
+    showCurrentPage();
 
     drawer.classList.add("active");
+
+    toggle.setAttribute("aria-expanded", "true");
 
     overlay.classList.add("active");
 
@@ -148,6 +154,8 @@ function initMobileNav() {
   function closeMobileNav() {
 
     drawer.classList.remove("active");
+
+    toggle.setAttribute("aria-expanded", "false");
 
     overlay.classList.remove("active");
 
@@ -164,6 +172,25 @@ function initMobileNav() {
   overlay.addEventListener("click", closeMobileNav);
 
 
+
+  // Groups open and close with their arrow
+  const setGroup = (btn, open) => {
+    btn.setAttribute("aria-expanded", String(open));
+    document.getElementById(btn.getAttribute("aria-controls")).hidden = !open;
+  };
+  const expanders = [...drawer.querySelectorAll(".mobile-nav-expand")];
+  expanders.forEach(btn => btn.addEventListener("click", () => setGroup(btn, btn.getAttribute("aria-expanded") !== "true")));
+
+  // Marks the current page and opens the group it is in
+  function showCurrentPage() {
+    const route = routeFromPath(window.location.pathname);
+    drawer.querySelectorAll(".mobile-nav-item").forEach(item => {
+      const here = item.dataset.target === route || (item.dataset.target === "blog" && route.startsWith("blog/"));
+      item.classList.toggle("active", here);
+      if (here) item.setAttribute("aria-current", "page"); else item.removeAttribute("aria-current");
+    });
+    expanders.forEach(btn => setGroup(btn, Boolean(btn.closest(".mobile-nav-group").querySelector(".active"))));
+  }
 
   // Close on nav item click
 
@@ -279,7 +306,7 @@ function initTheme() {
 
   // Load saved theme
 
-  const savedTheme = localStorage.getItem("theme") || "dark";
+  const savedTheme = localStorage.getItem("theme") || "light";
 
   if (savedTheme === "light") {
 
@@ -500,6 +527,10 @@ function updateI18nText() {
 
   });
 
+
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+    el.placeholder = t(el.dataset.i18nPlaceholder, lang);
+  });
 }
 
 
@@ -530,54 +561,33 @@ function reRenderCurrentView() {
 function initModals() {
 
   const signupModal = document.getElementById("signup-modal");
-
   const signupClose = document.getElementById("signup-modal-close");
 
-  const joinClassBtn = document.getElementById("join-class-btn");
-
-  const classInfoScreen = document.getElementById("class-info-screen");
-
-  const signupFormWrapper = document.getElementById("signup-form-wrapper");
-
-  const classInfoStartBtn = document.getElementById("class-info-start-btn");
-
-
-
-  // Show class info screen, hide form wrapper
-  function showClassInfo() {
-    classInfoScreen.style.display = "none";
-    signupFormWrapper.style.display = "block";
-  }
-
-  // Reset to class info screen
-  function resetSignupModal() {
-    classInfoScreen.style.display = "block";
-    signupFormWrapper.style.display = "none";
+  // Opens the form, with the class type already chosen when a price was clicked
+  openSignup = (classType) => {
     if (state.resetFormNav) state.resetFormNav();
-  }
-
-
+    signupModal.classList.add("active");
+    if (classType) signupModal.querySelector(`[data-name="classType"] [value="${classType}"]`).click();
+  };
 
   signupClose.addEventListener("click", () => {
     signupModal.classList.remove("active");
-    setTimeout(resetSignupModal, 300);
+  });
+
+  // The top bar button leads to the class page; on that page it opens the form
+  document.getElementById("join-class-btn").addEventListener("click", (e) => {
+    if (state.currentView !== "kelas") return;
+    e.preventDefault();
+    e.stopPropagation();
+    openSignup();
   });
 
 
 
-  // Join class button opens modal
-  joinClassBtn.addEventListener("click", () => {
-    signupModal.classList.add("active");
-    resetSignupModal();
-  });
 
-
-
-  // Start registration button shows the form
-  classInfoStartBtn.addEventListener("click", showClassInfo);
 
   // Initialize form navigation (card selectors, chip selectors, next/back buttons)
-  initFormNavigation();
+  state.resetFormNav = initFormNavigation();
 }
 
 
@@ -746,7 +756,7 @@ function initFormNavigation() {
     updateUI();
     // Reset card/chip selectors
     document.querySelectorAll(".card-option.selected, .chip-option.selected").forEach(o => o.classList.remove("selected"));
-    document.querySelectorAll(".card-selector input[type=hidden], .chip-selector input[type=hidden]").forEach(i => i.value = "");
+    form.querySelectorAll("input[type=hidden]").forEach(i => i.value = "");
     document.querySelectorAll(".form-section").forEach(s => s.classList.remove("error"));
     document.querySelectorAll("[id$='Group']").forEach(g => g.style.display = "none");
     // Reset text inputs
@@ -946,7 +956,9 @@ async function handleSignupSubmit(e) {
 
     submitBtn.textContent = t('signup.signupSuccess');
 
-    submitBtn.style.background = "linear-gradient(135deg, #05c46b, #0fbcf9)";
+    submitBtn.style.background = "#15803D";
+
+    submitBtn.style.color = "#ffffff";
 
 
 
@@ -962,30 +974,13 @@ async function handleSignupSubmit(e) {
 
       submitBtn.style.background = "";
 
+      submitBtn.style.color = "";
+
       document.getElementById("form-back-btn").disabled = false;
 
       form.reset();
 
-      // Reset to step 1
-
-      document.querySelectorAll(".form-section").forEach(s => s.classList.remove("active"));
-
-      document.querySelector(".form-section[data-section='1']").classList.add("active");
-
-      document.querySelectorAll(".step-item").forEach((item, idx) => {
-
-        item.classList.remove("active", "completed");
-
-        if (idx === 0) item.classList.add("active");
-
-      });
-
-      document.getElementById("form-back-btn").style.display = "none";
-
-      document.getElementById("form-next-btn").style.display = "inline-block";
-
-      document.getElementById("form-submit-btn").style.display = "none";
-
+      state.resetFormNav();
     }, 2000);
 
 
@@ -1127,6 +1122,10 @@ function renderRoute(route) {
   } else if (route === "resources") {
 
     renderResourcesView();
+
+  } else if (route === "kelas") {
+
+    renderClassesView();
 
   } else if (route === "about") {
 
@@ -1816,7 +1815,7 @@ function renderJLPTInfoView() {
 
             <div class="jlpt-format-section" style="margin-bottom: 16px;">
 
-              <h4 style="color: var(--primary); margin-bottom: 8px;">${lang === 'en' ? 'N5-N3' : 'N5-N3'}</h4>
+              <h4 style="color: var(--primary-text); margin-bottom: 8px;">${lang === 'en' ? 'N5-N3' : 'N5-N3'}</h4>
 
               <p>${t('jlptInfo.format.descriptionN5N3')}</p>
 
@@ -1852,7 +1851,7 @@ function renderJLPTInfoView() {
 
             <div class="jlpt-format-section">
 
-              <h4 style="color: var(--primary); margin-bottom: 8px;">${lang === 'en' ? 'N2-N1' : 'N2-N1'}</h4>
+              <h4 style="color: var(--primary-text); margin-bottom: 8px;">${lang === 'en' ? 'N2-N1' : 'N2-N1'}</h4>
 
               <p>${t('jlptInfo.format.descriptionN2N1')}</p>
 
@@ -3513,6 +3512,93 @@ function renderResourcesView() {
 
 
 
+function renderClassesView() {
+  state.currentView = "kelas";
+  const c = key => t(`classes.${key}`);
+  const _st = document.getElementById("section-title"); if (_st) _st.textContent = t('nav.classes');
+  const plan = (type, name, price) => `
+    <article class="kelas-plan">
+      <h3>${c(name + 'Title')}</h3>
+      <p class="kelas-price"><strong>${price}</strong> ${c('perMonth')}</p>
+      <p class="kelas-count">${c('four')}</p>
+      <p class="kelas-plan-desc">${c(name + 'Desc')}</p>
+      <button type="button" class="btn-cta-primary" data-signup="${type}">${c(name + 'Btn')}</button>
+    </article>`;
+  const slots = ['10am', '12pm', '2pm', '5pm', '8pm', '10pm'];
+  const FRIDAY = 4;
+
+  document.getElementById("app-view").innerHTML = `
+    <div class="fade-in kelas">
+      <section class="kelas-hero">
+        <div>
+          <h1>${c('h1')}</h1>
+          <p class="kelas-lead">${c('lead')}</p>
+          <div class="kelas-actions">
+            <button type="button" class="btn-cta-primary" data-signup="">${c('join')}</button>
+            <button type="button" class="btn-cta-secondary" id="kelas-see-price">${c('seePrice')}</button>
+          </div>
+          <ul class="kelas-facts">
+            ${[1, 2, 3].map(n => `<li><i data-lucide="check-circle"></i>${c('fact' + n)}</li>`).join('')}
+          </ul>
+        </div>
+        <img src="/images/Uthman.jpg" alt="${c('photoAlt')}" width="640" height="640" class="kelas-photo">
+      </section>
+
+      <section id="kelas-harga">
+        <h2>${c('priceTitle')}</h2>
+        <div class="kelas-plans">
+          ${plan('1on1', 'solo', 'RM200')}
+          ${plan('group', 'group', 'RM150')}
+        </div>
+        <div class="kelas-get">
+          <h3>${c('getTitle')}</h3>
+          <ul>${[1, 2, 3, 4].map(n => `<li><i data-lucide="check-circle"></i>${c('get' + n)}</li>`).join('')}</ul>
+        </div>
+      </section>
+
+      <section>
+        <h2>${c('stepsTitle')}</h2>
+        <ol class="kelas-steps">
+          ${[1, 2, 3].map(n => `<li><h3>${c('step' + n)}</h3><p>${c(`step${n}d`)}</p></li>`).join('')}
+        </ol>
+      </section>
+
+      <section>
+        <h2>${c('timeTitle')}</h2>
+        <p class="kelas-note">${c('timeDesc')}</p>
+        <ul class="kelas-days">
+          ${c('days').map((day, i) => `<li><strong>${day}</strong>${i === FRIDAY ? `<em>${c('off')}</em>` : slots.map(s => `<span>${s}</span>`).join('')}</li>`).join('')}
+        </ul>
+      </section>
+
+      <section class="kelas-me">
+        <h2>${c('meTitle')}</h2>
+        <p>${c('me')}</p>
+        <a href="/about">${c('meLink')}</a>
+      </section>
+
+      <section>
+        <h2>${c('faqTitle')}</h2>
+        ${[1, 2, 3, 4].map(n => `<details class="kelas-faq"><summary>${c('q' + n)}<i data-lucide="chevron-down"></i></summary><p>${c('a' + n)}</p></details>`).join('')}
+      </section>
+
+      <section class="kelas-end">
+        <h2>${c('endTitle')}</h2>
+        <p>${c('endDesc')}</p>
+        <button type="button" class="btn-cta-primary" data-signup="">${c('join')}</button>
+      </section>
+    </div>
+  `;
+
+  document.querySelectorAll("[data-signup]").forEach(btn => {
+    btn.addEventListener("click", () => openSignup(btn.dataset.signup));
+  });
+  document.getElementById("kelas-see-price").addEventListener("click", () => {
+    document.getElementById("kelas-harga").scrollIntoView({ behavior: "smooth" });
+  });
+  lucide.createIcons();
+}
+
 function renderAboutView() {
 
   state.currentView = "about";
@@ -4641,7 +4727,7 @@ function renderKanaView() {
 
       <section class="info-section" style="margin-top: 24px;">
 
-        <a href="https://www.tofugu.com/japanese/learn-hiragana/" target="_blank" rel="noopener" class="external-link" style="display: inline-flex; align-items: center; gap: 8px; color: var(--primary); font-size: 14px;">
+        <a href="https://www.tofugu.com/japanese/learn-hiragana/" target="_blank" rel="noopener" class="external-link" style="display: inline-flex; align-items: center; gap: 8px; color: var(--primary-text); font-size: 14px;">
 
           <i data-lucide="external-link" style="width: 16px; height: 16px;"></i>
 
@@ -4879,11 +4965,11 @@ function renderKanjiRulesView() {
 
         <div style="font-size: 26px; font-family: var(--font-japanese);">${r.radical}</div>
 
-        <div style="font-size: 10px; color: var(--primary);">${r.meaning}</div>
+        <div style="font-size: 10px; color: var(--primary-text);">${r.meaning}</div>
 
       </div>
 
-      <div style="font-size: 22px; color: var(--primary); padding: 0 10px;">→</div>
+      <div style="font-size: 22px; color: var(--primary-text); padding: 0 10px;">→</div>
 
       <div style="flex: 1; font-family: var(--font-japanese);">
 
@@ -4913,7 +4999,7 @@ function renderKanjiRulesView() {
 
         </div>
 
-        <span style="font-size: 26px; color: var(--primary);">→</span>
+        <span style="font-size: 26px; color: var(--primary-text);">→</span>
 
         <div style="display: flex; flex-direction: column; align-items: center;">
 
@@ -4939,7 +5025,7 @@ function renderKanjiRulesView() {
 
       <div style="font-size: 10px; color: var(--text-muted); margin-bottom: 4px;">${s.meaning}</div>
 
-      <div style="font-size: 11px; color: var(--primary);">${s.example}</div>
+      <div style="font-size: 11px; color: var(--primary-text);">${s.example}</div>
 
     </div>
 
@@ -4999,7 +5085,7 @@ function renderKanjiRulesView() {
 
                   <div style="font-size: 32px; margin-bottom: 6px;">雨</div>
 
-                  <div style="font-size: 14px; color: var(--primary); font-weight: 500;">あめ</div>
+                  <div style="font-size: 14px; color: var(--primary-text); font-weight: 500;">あめ</div>
 
                   <div style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">${t('kanji.ame')}</div>
 
@@ -5009,7 +5095,7 @@ function renderKanjiRulesView() {
 
                   <div style="font-size: 32px; margin-bottom: 6px;">近い</div>
 
-                  <div style="font-size: 14px; color: var(--primary); font-weight: 500;">ちかい</div>
+                  <div style="font-size: 14px; color: var(--primary-text); font-weight: 500;">ちかい</div>
 
                   <div style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">${t('kanji.chikai')}</div>
 
@@ -5019,7 +5105,7 @@ function renderKanjiRulesView() {
 
                   <div style="font-size: 32px; margin-bottom: 6px;">神奈川</div>
 
-                  <div style="font-size: 14px; color: var(--primary); font-weight: 500;">かながわ</div>
+                  <div style="font-size: 14px; color: var(--primary-text); font-weight: 500;">かながわ</div>
 
                   <div style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">${t('kanji.kanagawa')}</div>
 
@@ -5043,7 +5129,7 @@ function renderKanjiRulesView() {
 
                   <div style="font-size: 32px; margin-bottom: 6px;">梅雨</div>
 
-                  <div style="font-size: 14px; color: var(--primary); font-weight: 500;">つゆ</div>
+                  <div style="font-size: 14px; color: var(--primary-text); font-weight: 500;">つゆ</div>
 
                   <div style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">${t('kanji.tsuyu')}</div>
 
@@ -5053,7 +5139,7 @@ function renderKanjiRulesView() {
 
                   <div style="font-size: 32px; margin-bottom: 6px;">近所</div>
 
-                  <div style="font-size: 14px; color: var(--primary); font-weight: 500;">きんじょ</div>
+                  <div style="font-size: 14px; color: var(--primary-text); font-weight: 500;">きんじょ</div>
 
                   <div style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">${t('kanji.kinjo')}</div>
 
@@ -5063,7 +5149,7 @@ function renderKanjiRulesView() {
 
                   <div style="font-size: 32px; margin-bottom: 6px;">世界</div>
 
-                  <div style="font-size: 14px; color: var(--primary); font-weight: 500;">せかい</div>
+                  <div style="font-size: 14px; color: var(--primary-text); font-weight: 500;">せかい</div>
 
                   <div style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">${t('kanji.sekai')}</div>
 
@@ -5093,7 +5179,7 @@ function renderKanjiRulesView() {
 
             <div class="level-card n5" style="text-align: center; padding: 16px 12px;">
 
-              <div style="font-size: 13px; color: var(--primary); font-weight: 600; margin-bottom: 6px; letter-spacing: 0.5px;">にほんご</div>
+              <div style="font-size: 13px; color: var(--primary-text); font-weight: 600; margin-bottom: 6px; letter-spacing: 0.5px;">にほんご</div>
 
               <div style="font-size: 38px; line-height: 1.1;">日本語</div>
 
@@ -5103,7 +5189,7 @@ function renderKanjiRulesView() {
 
             <div class="level-card n5" style="text-align: center; padding: 16px 12px;">
 
-              <div style="font-size: 13px; color: var(--primary); font-weight: 600; margin-bottom: 6px; letter-spacing: 0.5px;">こども</div>
+              <div style="font-size: 13px; color: var(--primary-text); font-weight: 600; margin-bottom: 6px; letter-spacing: 0.5px;">こども</div>
 
               <div style="font-size: 38px; line-height: 1.1;">子供</div>
 
@@ -5113,7 +5199,7 @@ function renderKanjiRulesView() {
 
             <div class="level-card n5" style="text-align: center; padding: 16px 12px;">
 
-              <div style="font-size: 13px; color: var(--primary); font-weight: 600; margin-bottom: 6px; letter-spacing: 0.5px;">きのう</div>
+              <div style="font-size: 13px; color: var(--primary-text); font-weight: 600; margin-bottom: 6px; letter-spacing: 0.5px;">きのう</div>
 
               <div style="font-size: 38px; line-height: 1.1;">昨日</div>
 
@@ -5147,7 +5233,7 @@ function renderKanjiRulesView() {
 
                   <div style="font-size: 40px; line-height: 1;">未</div>
 
-                  <div style="font-size: 13px; color: var(--primary); margin-top: 6px; font-weight: 500;">${t('kanji.mi')}</div>
+                  <div style="font-size: 13px; color: var(--primary-text); margin-top: 6px; font-weight: 500;">${t('kanji.mi')}</div>
 
                 </div>
 
@@ -5155,7 +5241,7 @@ function renderKanjiRulesView() {
 
                   <div style="font-size: 40px; line-height: 1;">末</div>
 
-                  <div style="font-size: 13px; color: var(--primary); margin-top: 6px; font-weight: 500;">${t('kanji.satsu')}</div>
+                  <div style="font-size: 13px; color: var(--primary-text); margin-top: 6px; font-weight: 500;">${t('kanji.satsu')}</div>
 
                 </div>
 
@@ -5173,7 +5259,7 @@ function renderKanjiRulesView() {
 
                   <div style="font-size: 40px; line-height: 1;">士</div>
 
-                  <div style="font-size: 13px; color: var(--primary); margin-top: 6px; font-weight: 500;">${t('kanji.warrior')}</div>
+                  <div style="font-size: 13px; color: var(--primary-text); margin-top: 6px; font-weight: 500;">${t('kanji.warrior')}</div>
 
                 </div>
 
@@ -5181,7 +5267,7 @@ function renderKanjiRulesView() {
 
                   <div style="font-size: 40px; line-height: 1;">土</div>
 
-                  <div style="font-size: 13px; color: var(--primary); margin-top: 6px; font-weight: 500;">${t('kanji.soil')}</div>
+                  <div style="font-size: 13px; color: var(--primary-text); margin-top: 6px; font-weight: 500;">${t('kanji.soil')}</div>
 
                 </div>
 
@@ -5199,7 +5285,7 @@ function renderKanjiRulesView() {
 
                   <div style="font-size: 40px; line-height: 1;">千</div>
 
-                  <div style="font-size: 13px; color: var(--primary); margin-top: 6px; font-weight: 500;">${t('kanji.thousand')}</div>
+                  <div style="font-size: 13px; color: var(--primary-text); margin-top: 6px; font-weight: 500;">${t('kanji.thousand')}</div>
 
                 </div>
 
@@ -5207,7 +5293,7 @@ function renderKanjiRulesView() {
 
                   <div style="font-size: 40px; line-height: 1;">干</div>
 
-                  <div style="font-size: 13px; color: var(--primary); margin-top: 6px; font-weight: 500;">${t('kanji.dry')}</div>
+                  <div style="font-size: 13px; color: var(--primary-text); margin-top: 6px; font-weight: 500;">${t('kanji.dry')}</div>
 
                 </div>
 
@@ -5229,7 +5315,7 @@ function renderKanjiRulesView() {
 
                   <div style="font-size: 40px; line-height: 1;">日</div>
 
-                  <div style="font-size: 13px; color: var(--primary); margin-top: 6px; font-weight: 500;">${t('kanji.sunDay')}</div>
+                  <div style="font-size: 13px; color: var(--primary-text); margin-top: 6px; font-weight: 500;">${t('kanji.sunDay')}</div>
 
                 </div>
 
@@ -5237,7 +5323,7 @@ function renderKanjiRulesView() {
 
                   <div style="font-size: 40px; line-height: 1;">目</div>
 
-                  <div style="font-size: 13px; color: var(--primary); margin-top: 6px; font-weight: 500;">${t('kanji.eye')}</div>
+                  <div style="font-size: 13px; color: var(--primary-text); margin-top: 6px; font-weight: 500;">${t('kanji.eye')}</div>
 
                 </div>
 
@@ -5255,7 +5341,7 @@ function renderKanjiRulesView() {
 
                   <div style="font-size: 40px; line-height: 1;">大</div>
 
-                  <div style="font-size: 13px; color: var(--primary); margin-top: 6px; font-weight: 500;">${t('kanji.big')}</div>
+                  <div style="font-size: 13px; color: var(--primary-text); margin-top: 6px; font-weight: 500;">${t('kanji.big')}</div>
 
                 </div>
 
@@ -5263,7 +5349,7 @@ function renderKanjiRulesView() {
 
                   <div style="font-size: 40px; line-height: 1;">犬</div>
 
-                  <div style="font-size: 13px; color: var(--primary); margin-top: 6px; font-weight: 500;">${t('kanji.dog')}</div>
+                  <div style="font-size: 13px; color: var(--primary-text); margin-top: 6px; font-weight: 500;">${t('kanji.dog')}</div>
 
                 </div>
 
@@ -5339,7 +5425,7 @@ function renderKanjiRulesView() {
 
           <a href="/kana/small-characters" class="btn-cta-secondary">
 
-            ← Back: Small Kana
+            ${lang === 'my' ? '← Kembali: Kana Kecil' : '← Back: Small Kana'}
 
           </a>
 
@@ -6381,7 +6467,7 @@ function renderKanaSubpage3View() {
 
     <div class="level-card n5" style="padding: 14px; text-align: center; cursor: pointer;" onclick="playYouonSokuonAudio('${row.audio}')">
 
-      <div style="font-size: 24px; color: var(--primary); margin-bottom: 4px;">${row.example}</div>
+      <div style="font-size: 24px; color: var(--primary-text); margin-bottom: 4px;">${row.example}</div>
 
       <div style="font-size: 11px; color: var(--text-muted);">${row.meaning}</div>
 
@@ -6395,7 +6481,7 @@ function renderKanaSubpage3View() {
 
     <div class="level-card n5" style="padding: 14px; text-align: center; cursor: pointer;" onclick="playYouonSokuonAudio('${row.audio}')">
 
-      <div style="font-size: 24px; color: var(--primary); margin-bottom: 4px;">${row.example}</div>
+      <div style="font-size: 24px; color: var(--primary-text); margin-bottom: 4px;">${row.example}</div>
 
       <div style="font-size: 11px; color: var(--text-muted);">${row.meaning}</div>
 
@@ -6451,7 +6537,7 @@ function renderKanaSubpage3View() {
               }
               return triplets.map(ex => `
               <div class="level-card" style="padding: 16px; text-align: center;">
-                <div style="font-size: 28px; font-weight: 700; color: var(--primary); margin-bottom: 4px;">${ex.kana}</div>
+                <div style="font-size: 28px; font-weight: 700; color: var(--primary-text); margin-bottom: 4px;">${ex.kana}</div>
                 <div style="font-size: 14px; color: var(--text-secondary); margin-bottom: 4px;">${ex.romaji}</div>
                 <div style="font-size: 11px; color: var(--text-secondary);">${ex.used}</div>
               </div>
@@ -6654,19 +6740,19 @@ function renderKanaSubpage3View() {
 
               <div style="margin-top: 12px;">
 
-                <div style="font-size: 18px; color: var(--primary); margin-bottom: 4px;">きゃ, しゃ, ちゃ, にゃ, ひゃ, みゃ, りゃ, ぎゃ, じゃ, びゃ, ぴゃ</div>
+                <div style="font-size: 18px; color: var(--primary-text); margin-bottom: 4px;">きゃ, しゃ, ちゃ, にゃ, ひゃ, みゃ, りゃ, ぎゃ, じゃ, びゃ, ぴゃ</div>
 
                 <div style="font-size: 14px; color: var(--accent-purple); margin-bottom: 8px;">with ゃ</div>
 
                 <div style="width: 100%; height: 1px; background: #312E81; margin: 12px 0;"></div>
 
-                <div style="font-size: 18px; color: var(--primary); margin-bottom: 4px;">きゅ, しゅ, ちゅ, にゅ, ひゅ, みゅ, りゅ, ぎゅ, じゅ, びゅ, ぴゅ</div>
+                <div style="font-size: 18px; color: var(--primary-text); margin-bottom: 4px;">きゅ, しゅ, ちゅ, にゅ, ひゅ, みゅ, りゅ, ぎゅ, じゅ, びゅ, ぴゅ</div>
 
                 <div style="font-size: 14px; color: var(--accent-purple); margin-bottom: 8px;">with ゅ</div>
 
                 <div style="width: 100%; height: 1px; background: #312E81; margin: 12px 0;"></div>
 
-                <div style="font-size: 18px; color: var(--primary); margin-bottom: 4px;">きょ, しょ, ちょ, にょ, ひょ, みょ, りょ, ぎょ, じょ, びょ, ぴょ</div>
+                <div style="font-size: 18px; color: var(--primary-text); margin-bottom: 4px;">きょ, しょ, ちょ, にょ, ひょ, みょ, りょ, ぎょ, じょ, びょ, ぴょ</div>
 
                 <div style="font-size: 14px; color: var(--accent-purple);">with ょ</div>
 
@@ -6998,7 +7084,7 @@ function renderKanaSubpage3View() {
 
               <div class="level-card n5" style="padding: 14px; text-align: center; cursor: pointer;" onclick="playYouonSokuonAudio('きっぷ.mp3')">
 
-                <div style="font-size: 24px; color: var(--primary); margin-bottom: 4px;">きっぷ</div>
+                <div style="font-size: 24px; color: var(--primary-text); margin-bottom: 4px;">きっぷ</div>
 
                 <div style="font-size: 11px; color: var(--text-muted);">ticket</div>
 
@@ -7006,7 +7092,7 @@ function renderKanaSubpage3View() {
 
               <div class="level-card n5" style="padding: 14px; text-align: center; cursor: pointer;" onclick="playYouonSokuonAudio('サッカー.mp3')">
 
-                <div style="font-size: 24px; color: var(--primary); margin-bottom: 4px;">サッカー</div>
+                <div style="font-size: 24px; color: var(--primary-text); margin-bottom: 4px;">サッカー</div>
 
                 <div style="font-size: 11px; color: var(--text-muted);">soccer</div>
 
@@ -7014,7 +7100,7 @@ function renderKanaSubpage3View() {
 
               <div class="level-card n5" style="padding: 14px; text-align: center; cursor: pointer;" onclick="playYouonSokuonAudio('かった.mp3')">
 
-                <div style="font-size: 24px; color: var(--primary); margin-bottom: 4px;">かった</div>
+                <div style="font-size: 24px; color: var(--primary-text); margin-bottom: 4px;">かった</div>
 
                 <div style="font-size: 11px; color: var(--text-muted);">won</div>
 
@@ -7080,19 +7166,19 @@ function renderKanaSubpage3View() {
 
               <div style="margin-top: 12px;">
 
-                <div style="font-size: 18px; color: var(--primary); margin-bottom: 4px;">キャ, シャ, チャ, ニャ, ヒャ, ミャ, リャ, ギャ, ジャ, ビャ, ピャ</div>
+                <div style="font-size: 18px; color: var(--primary-text); margin-bottom: 4px;">キャ, シャ, チャ, ニャ, ヒャ, ミャ, リャ, ギャ, ジャ, ビャ, ピャ</div>
 
                 <div style="font-size: 14px; color: var(--accent-purple); margin-bottom: 8px;">with ャ</div>
 
                 <div style="width: 100%; height: 1px; background: #312E81; margin: 12px 0;"></div>
 
-                <div style="font-size: 18px; color: var(--primary); margin-bottom: 4px;">キュ, シュ, チュ, ニュ, ヒュ, ミュ, リュ, ギュ, ジュ, ビュ, ピュ</div>
+                <div style="font-size: 18px; color: var(--primary-text); margin-bottom: 4px;">キュ, シュ, チュ, ニュ, ヒュ, ミュ, リュ, ギュ, ジュ, ビュ, ピュ</div>
 
                 <div style="font-size: 14px; color: var(--accent-purple); margin-bottom: 8px;">with ュ</div>
 
                 <div style="width: 100%; height: 1px; background: #312E81; margin: 12px 0;"></div>
 
-                <div style="font-size: 18px; color: var(--primary); margin-bottom: 4px;">キョ, ショ, チョ, ニョ, ヒョ, ミョ, リョ, ギョ, ジョ, ビョ, ピョ</div>
+                <div style="font-size: 18px; color: var(--primary-text); margin-bottom: 4px;">キョ, ショ, チョ, ニョ, ヒョ, ミョ, リョ, ギョ, ジョ, ビョ, ピョ</div>
 
                 <div style="font-size: 14px; color: var(--accent-purple);">with ョ</div>
 
@@ -7286,7 +7372,7 @@ function renderKanaSubpage3View() {
 
                 <h3 style="font-size: 18px; margin-bottom: 4px;">キュ</h3>
 
-                <p style="color: var(--primary); font-size: 13px;">kyu</p>
+                <p style="color: var(--primary-text); font-size: 13px;">kyu</p>
 
                 <p style="font-size: 11px; color: var(--text-secondary);">きゅうり (kyuuri)</p>
 
@@ -7296,7 +7382,7 @@ function renderKanaSubpage3View() {
 
                 <h3 style="font-size: 18px; margin-bottom: 4px;">ギャ</h3>
 
-                <p style="color: var(--primary); font-size: 13px;">gya</p>
+                <p style="color: var(--primary-text); font-size: 13px;">gya</p>
 
                 <p style="font-size: 11px; color: var(--text-secondary);">ギャル (gal)</p>
 
@@ -7306,7 +7392,7 @@ function renderKanaSubpage3View() {
 
                 <h3 style="font-size: 18px; margin-bottom: 4px;">ヒャ</h3>
 
-                <p style="color: var(--primary); font-size: 13px;">hya</p>
+                <p style="color: var(--primary-text); font-size: 13px;">hya</p>
 
                 <p style="font-size: 11px; color: var(--text-secondary);">ひゃく (hyaku)</p>
 
@@ -7516,11 +7602,11 @@ function renderKanjiRulesSubpage2View() {
 
         <div style="font-size: 26px; font-family: var(--font-japanese);">${r.radical}</div>
 
-        <div style="font-size: 10px; color: var(--primary);">${r.meaning}</div>
+        <div style="font-size: 10px; color: var(--primary-text);">${r.meaning}</div>
 
       </div>
 
-      <div style="font-size: 22px; color: var(--primary); padding: 0 10px;">→</div>
+      <div style="font-size: 22px; color: var(--primary-text); padding: 0 10px;">→</div>
 
       <div style="flex: 1; font-family: var(--font-japanese);">
 
@@ -7550,7 +7636,7 @@ function renderKanjiRulesSubpage2View() {
 
         </div>
 
-        <span style="font-size: 26px; color: var(--primary);">→</span>
+        <span style="font-size: 26px; color: var(--primary-text);">→</span>
 
         <div style="display: flex; flex-direction: column; align-items: center;">
 
@@ -7576,11 +7662,11 @@ function renderKanjiRulesSubpage2View() {
 
         <div style="font-size: 26px; font-family: var(--font-japanese);">${s.original}</div>
 
-        <div style="font-size: 10px; color: var(--primary);">${s.meaning}</div>
+        <div style="font-size: 10px; color: var(--primary-text);">${s.meaning}</div>
 
       </div>
 
-      <div style="font-size: 22px; color: var(--primary); padding: 0 10px;">→</div>
+      <div style="font-size: 22px; color: var(--primary-text); padding: 0 10px;">→</div>
 
       <div style="flex: 1; font-family: var(--font-japanese);">
 
@@ -7632,7 +7718,7 @@ function renderKanjiRulesSubpage2View() {
 
             </div>
 
-            <div style="font-size: 32px; color: var(--primary);">→</div>
+            <div style="font-size: 32px; color: var(--primary-text);">→</div>
 
             <div style="text-align: center;">
 
@@ -7672,7 +7758,7 @@ function renderKanjiRulesSubpage2View() {
 
               <div style="font-size: 36px; margin-bottom: 4px;">操</div>
 
-              <div style="font-size: 11px; color: var(--primary); margin-bottom: 4px;">扌 (hand)</div>
+              <div style="font-size: 11px; color: var(--primary-text); margin-bottom: 4px;">扌 (hand)</div>
 
               <div style="font-size: 12px; color: var(--text-secondary);">${t('radical.radicalOperate')}</div>
 
@@ -7682,7 +7768,7 @@ function renderKanjiRulesSubpage2View() {
 
               <div style="font-size: 36px; margin-bottom: 4px;">燥</div>
 
-              <div style="font-size: 11px; color: var(--primary); margin-bottom: 4px;">火 (fire)</div>
+              <div style="font-size: 11px; color: var(--primary-text); margin-bottom: 4px;">火 (fire)</div>
 
               <div style="font-size: 12px; color: var(--text-secondary);">${t('radical.radicalDry')}</div>
 
@@ -7692,7 +7778,7 @@ function renderKanjiRulesSubpage2View() {
 
               <div style="font-size: 36px; margin-bottom: 4px;">繰</div>
 
-              <div style="font-size: 11px; color: var(--primary); margin-bottom: 4px;">糸 (thread)</div>
+              <div style="font-size: 11px; color: var(--primary-text); margin-bottom: 4px;">糸 (thread)</div>
 
               <div style="font-size: 12px; color: var(--text-secondary);">${t('radical.radicalSpool')}</div>
 
@@ -7754,7 +7840,7 @@ function renderKanjiRulesSubpage2View() {
 
 
 
-        <a href="https://www.tofugu.com/japanese/kanji-radicals-mnemonic-method/" target="_blank" rel="noopener" class="external-link" style="display: inline-flex; align-items: center; gap: 8px; color: var(--primary); font-size: 14px; margin-top: 16px;">
+        <a href="https://www.tofugu.com/japanese/kanji-radicals-mnemonic-method/" target="_blank" rel="noopener" class="external-link" style="display: inline-flex; align-items: center; gap: 8px; color: var(--primary-text); font-size: 14px; margin-top: 16px;">
 
           <i data-lucide="external-link" style="width: 16px; height: 16px;"></i>
 
@@ -8042,7 +8128,7 @@ function renderKanjiRulesSubpage3View() {
 
               <div style="font-size: 32px; margin-bottom: 8px;">太郎</div>
 
-              <div style="font-size: 14px; color: var(--primary); font-weight: 600;">${t('kanjiInNames.kanjiInNamesTarouLabel')}</div>
+              <div style="font-size: 14px; color: var(--primary-text); font-weight: 600;">${t('kanjiInNames.kanjiInNamesTarouLabel')}</div>
 
               <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">${t('kanjiInNames.kanjiInNamesTarouDesc')}</div>
 
@@ -8052,7 +8138,7 @@ function renderKanjiRulesSubpage3View() {
 
               <div style="font-size: 32px; margin-bottom: 8px;">桜</div>
 
-              <div style="font-size: 14px; color: var(--primary); font-weight: 600;">${t('kanjiInNames.kanjiInNamesSakuraLabel')}</div>
+              <div style="font-size: 14px; color: var(--primary-text); font-weight: 600;">${t('kanjiInNames.kanjiInNamesSakuraLabel')}</div>
 
               <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">${t('kanjiInNames.kanjiInNamesSakuraDesc')}</div>
 
@@ -8062,7 +8148,7 @@ function renderKanjiRulesSubpage3View() {
 
               <div style="font-size: 32px; margin-bottom: 8px;">大輔</div>
 
-              <div style="font-size: 14px; color: var(--primary); font-weight: 600;">${t('kanjiInNames.kanjiInNamesDaisukeLabel')}</div>
+              <div style="font-size: 14px; color: var(--primary-text); font-weight: 600;">${t('kanjiInNames.kanjiInNamesDaisukeLabel')}</div>
 
               <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">${t('kanjiInNames.kanjiInNamesDaisukeDesc')}</div>
 
@@ -8072,7 +8158,7 @@ function renderKanjiRulesSubpage3View() {
 
               <div style="font-size: 32px; margin-bottom: 8px;">美咲</div>
 
-              <div style="font-size: 14px; color: var(--primary); font-weight: 600;">${t('kanjiInNames.kanjiInNamesMisakiLabel')}</div>
+              <div style="font-size: 14px; color: var(--primary-text); font-weight: 600;">${t('kanjiInNames.kanjiInNamesMisakiLabel')}</div>
 
               <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">${t('kanjiInNames.kanjiInNamesMisakiDesc')}</div>
 
@@ -8082,7 +8168,7 @@ function renderKanjiRulesSubpage3View() {
 
               <div style="font-size: 32px; margin-bottom: 8px;">健太</div>
 
-              <div style="font-size: 14px; color: var(--primary); font-weight: 600;">${t('kanjiInNames.kanjiInNamesKentaLabel')}</div>
+              <div style="font-size: 14px; color: var(--primary-text); font-weight: 600;">${t('kanjiInNames.kanjiInNamesKentaLabel')}</div>
 
               <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">${t('kanjiInNames.kanjiInNamesKentaDesc')}</div>
 
@@ -8092,7 +8178,7 @@ function renderKanjiRulesSubpage3View() {
 
               <div style="font-size: 32px; margin-bottom: 8px;">陽菜</div>
 
-              <div style="font-size: 14px; color: var(--primary); font-weight: 600;">${t('kanjiInNames.kanjiInNamesHinaLabel')}</div>
+              <div style="font-size: 14px; color: var(--primary-text); font-weight: 600;">${t('kanjiInNames.kanjiInNamesHinaLabel')}</div>
 
               <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">${t('kanjiInNames.kanjiInNamesHinaDesc')}</div>
 
@@ -10132,8 +10218,8 @@ function showSignupDetails(signup) {
   ` : '';
 
   const html = `
-    <div id="signup-details-modal" style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.85);z-index:99999;display:flex;align-items:center;justify-content:center;overflow:auto;padding:20px;">
-      <div style="background:var(--bg-secondary);border-radius:20px;max-width:750px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 30px 100px rgba(0,0,0,0.6);">
+    <div id="signup-details-modal" style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0, 0, 0,0.85);z-index:99999;display:flex;align-items:center;justify-content:center;overflow:auto;padding:20px;">
+      <div style="background:var(--bg-secondary);border-radius:20px;max-width:750px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 30px 100px rgba(0, 0, 0,0.6);">
         <div style="padding:28px 32px;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--bg-secondary);border-radius:20px 20px 0 0;z-index:1;">
           <div>
             <h2 style="margin:0;font-size:26px;font-weight:700;">${signup.name}</h2>
