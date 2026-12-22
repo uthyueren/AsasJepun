@@ -3,6 +3,7 @@
 
 import { translations as en } from './en.js';
 import { translations as myBase } from './my.js';
+import { htmlLang, langFromPath } from '../seo.mjs';
 
 const translations = {
   en,
@@ -31,7 +32,8 @@ mergeFallback(en, myBase, translations.my);
 
 export { translations };
 
-let currentLang = localStorage.getItem('lang') || 'my';
+// The address decides the language: /en/... is English, everything else Malay
+let currentLang = langFromPath(window.location.pathname);
 
 export function getLanguage() {
   return currentLang;
@@ -40,7 +42,7 @@ export function getLanguage() {
 export function setLanguage(lang) {
   currentLang = lang;
   localStorage.setItem('lang', lang);
-  document.documentElement.lang = lang;
+  document.documentElement.lang = htmlLang(lang);
 }
 
 export function toggleLanguage() {
@@ -49,7 +51,7 @@ export function toggleLanguage() {
 }
 
 export function initI18n() {
-  setLanguage(currentLang);
+  document.documentElement.lang = htmlLang(currentLang);
   return currentLang;
 }
 

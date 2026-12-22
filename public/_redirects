@@ -1,1 +1,10 @@
-/* /index.html 200
+/home / 301
+/en/home /en 301
+/culture /blog 301
+/culture/* /blog/:splat 301
+/kana/subpage1 /kana/long-vowel 301
+/kana/subpage2 /kana/tenten-maru 301
+/kana/subpage3 /kana/small-characters 301
+/kanji-rules/subpage1 /kanji/stroke-order 301
+/kanji-rules/subpage2 /kanji/radical 301
+/kanji-rules/subpage3 /kanji/kanji-names 301

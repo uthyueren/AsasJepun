@@ -2,6 +2,8 @@ import { KANA_DATA } from './kana-data.js';
 
 import { t, setLanguage, getLanguage, toggleLanguage, initI18n } from './translations/index.js';
 
+import { applyMeta, localizePath, pageMeta, routeFromPath } from './seo.mjs';
+import { renderMarkdown } from './markdown.mjs';
 import { CULTURE_LESSONS, BLOG_POSTS, RESOURCES, KANJI_STROKE_RULES, ANKI_CONTENT } from './content.js';
 
 
@@ -423,6 +425,13 @@ function initLanguageToggle() {
 
 function updateLangDropdown(lang) {
 
+  // Keep the mobile drawer label in sync too
+
+  const mobileLabel = document.querySelector("#mobile-lang-toggle .lang-label");
+
+  if (mobileLabel) mobileLabel.textContent = lang.toUpperCase();
+
+
   const dropdown = document.getElementById("lang-dropdown");
 
   const btn = document.getElementById("lang-dropdown-btn");
@@ -499,96 +508,15 @@ function updateI18nText() {
 
 function reRenderCurrentView() {
 
-  const path = window.location.pathname.replace(/\/$/, '') || '/';
-
-  const route = path === '/' ? 'home' : path.replace('/', '');
+  const route = routeFromPath(window.location.pathname);
 
 
 
-  if (route === "home") {
-
-    renderIntroView();
-
-  } else if (route === "kana") {
-
-    renderKanaView();
-
-  } else if (route === "kana/long-vowel") {
-
-    renderKanaSubpage1View();
-
-  } else if (route === "kana/tenten-maru") {
-
-    renderKanaSubpage2View();
-
-  } else if (route === "kana/small-characters") {
-
-    renderKanaSubpage3View();
-
-  } else if (route === "kanji-rules") {
-
-    renderKanjiRulesView();
-
-  } else if (route === "kanji/stroke-order") {
-
-    renderKanjiRulesSubpage1View();
-
-  } else if (route === "kanji/radical") {
-
-    renderKanjiRulesSubpage2View();
-
-  } else if (route === "kanji/kanji-names") {
-
-    renderKanjiRulesSubpage3View();
-
-  } else if (route === "self-study/anki") {
-
-    renderAnkiView();
-
-  } else if (route === "self-study/immersion") {
-
-    renderImmersionView();
-
-  } else if (route === "self-study/ai") {
-
-    renderSelfStudyAIView();
-
-  } else if (route === "roadmap") {
-
-    renderRoadmapView();
-
-  } else if (route === "introduction/jlpt") {
-
-    renderJLPTInfoView();
-
-  } else if (route === "introduction") {
-
-    renderIntroductionView();
-
-  } else if (route === "culture" || route.startsWith("culture/") || route === "blog" || route.startsWith("blog/")) {
-
-    handleBlogCultureRoute(route);
-
-  } else if (route === "resources") {
-
-    renderResourcesView();
-
-  } else if (route === "about") {
-
-    renderAboutView();
-
-  } else if (route === "self-study") {
-
-    renderSelfStudyView();
-
-  } else {
-
-    renderIntroView();
-
-  }
-
-
-
+// Each language has its own address
+  history.replaceState(null, "", localizePath(window.location.pathname, getLanguage()) + window.location.search);
+  updateMeta(route);
+  renderRoute(route);
+  localizeLinks();
   // Re-initialize Lucide icons for dynamically rendered content
 
   lucide.createIcons();
@@ -1085,65 +1013,18 @@ async function handleSignupSubmit(e) {
 
 
 // Meta tag updater
-function updateMeta(route) {
-  const metaDesc = document.querySelector('meta[name="description"]');
-  const titles = {
-    "home": "AsasJepun - Learn Japanese from Scratch",
-    "introduction": "Introduction to Japanese learning - AsasJepun",
-    "introduction/jlpt": "What is JLPT? Learn about Japanese JLPT levels - AsasJepun",
-    "kana": "Hiragana & Katakana Charts - AsasJepun",
-    "kana/long-vowel": "Vowel Lengthening (Long Vowels) - AsasJepun",
-    "kana/tenten-maru": "Tenten and Maru - AsasJepun",
-    "kana/small-characters": "Small Characters - AsasJepun",
-    "kanji-rules": "Kanji Rules and Mnemonics - AsasJepun",
-    "kanji/stroke-order": "Kanji Stroke Order - AsasJepun",
-    "kanji/radical": "Kanji Radicals - AsasJepun",
-    "kanji/kanji-names": "Kanji in Names - AsasJepun",
-    "self-study/anki": "Anki & Vocabulary Mining - AsasJepun",
-    "self-study/immersion": "Comprehensible Input & Immersion - AsasJepun",
-    "self-study/ai": "Using AI for Japanese Learning - AsasJepun",
-    "roadmap": "Japanese Learning Roadmap - AsasJepun",
-    "resources": "Japanese Learning Resources - AsasJepun",
-    "blog": "Blog - AsasJepun",
-    "culture": "Culture Lessons - AsasJepun",
-    "about": "About - AsasJepun",
-    "privacy-policy": "Privacy Policy - AsasJepun",
-    "terms": "Terms & Conditions - AsasJepun",
-  };
-  const descriptions = {
-    "home": "Learn Japanese for beginners. Interactive Hiragana/Katakana charts, roadmap guide, JLPT N5 to N3 levels with cards, grammar rules, and culture lessons.",
-    "introduction": "Introduction to Japanese learning for beginners. Understand the basics and get started on your journey.",
-    "introduction/jlpt": "Learn about the Japanese Language Proficiency Test (JLPT) - from N5 to N1 levels explained.",
-    "kana": "Interactive Hiragana and Katakana charts with audio pronunciation. Learn Japanese characters effectively.",
-    "kana/long-vowel": "Learn about long vowels in Japanese - how to pronounce and distinguish them in Hiragana and Katakana.",
-    "kana/tenten-maru": "Understand Tenten (handakuten) and Maru modifications in Katakana.",
-    "kana/small-characters": "Master small kana characters (sokuon, youon) in Japanese.",
-    "kanji-rules": "Learn Kanji with effective rules, mnemonics, and stroke order guidance.",
-    "kanji/stroke-order": "Kanji stroke order rules and practice. Learn the correct way to write kanji.",
-    "kanji/radical": "Understand kanji radicals (bushu) - the building blocks of kanji characters.",
-    "kanji/kanji-names": "How kanji is used in Japanese names - readings and conventions.",
-    "self-study/anki": "How to use Anki and vocabulary mining for effective Japanese vocabulary acquisition.",
-    "self-study/immersion": "Comprehensible input and immersion techniques for natural Japanese acquisition.",
-    "self-study/ai": "How to use AI tools like ChatGPT effectively for Japanese learning.",
-    "roadmap": "Your complete Japanese learning journey from beginner to advanced - a structured roadmap.",
-    "resources": "Curated Japanese learning resources - dictionaries, Anki decks, YouTube channels, podcasts and more.",
-    "blog": "Japanese learning blog - tips, guides and insights from a Malaysian Japanese learner.",
-    "culture": "Japanese culture lessons for Malaysian learners - traditions, customs and more.",
-    "about": "About AsasJepun - a Malaysian Japanese learner's guide to mastering Japanese.",
-    "privacy-policy": "Privacy policy for AsasJepun website.",
-    "terms": "Terms and conditions for using AsasJepun website.",
-  };
+function updateMeta(route, post = null) {
+  applyMeta(document, pageMeta(route, getLanguage(), post));
+}
 
-  // Handle blog/culture slugs
-  let baseRoute = route;
-  if (route.startsWith("blog/") || route.startsWith("culture/")) {
-    baseRoute = route.split("/")[0];
-  }
-
-  document.title = titles[baseRoute] || titles["home"];
-  if (metaDesc) {
-    metaDesc.setAttribute("content", descriptions[baseRoute] || descriptions["home"]);
-  }
+// Keep internal links on the current language (/kana <-> /en/kana)
+function localizeLinks() {
+  const lang = getLanguage();
+  document.querySelectorAll('a[href^="/"]').forEach(a => {
+    const href = a.getAttribute("href");
+    const next = localizePath(href, lang);
+    if (next !== href) a.setAttribute("href", next);
+  });
 }
 
 // 404 View
@@ -1173,18 +1054,121 @@ function renderNotFoundView() {
 
 // Simple Hash Router
 function navigateTo(path) {
-  history.pushState(null, '', path);
+  history.pushState(null, '', localizePath(path, getLanguage()));
   // Dispatch popstate so router handles the route
   window.dispatchEvent(new PopStateEvent('popstate'));
 }
 
+function renderRoute(route) {
+  if (route === "introduction/jlpt") {
+
+    renderJLPTInfoView();
+
+  } else if (route === "introduction") {
+
+    renderIntroductionView();
+
+  } else if (route === "home") {
+
+    renderIntroView();
+
+  } else if (route === "kana") {
+
+    renderKanaView();
+
+  } else if (route === "kana/long-vowel") {
+
+    renderKanaSubpage1View();
+
+  } else if (route === "kana/tenten-maru") {
+
+    renderKanaSubpage2View();
+
+  } else if (route === "kana/small-characters") {
+
+    renderKanaSubpage3View();
+
+  } else if (route === "kanji-rules") {
+
+    renderKanjiRulesView();
+
+  } else if (route === "kanji/stroke-order") {
+
+    renderKanjiRulesSubpage1View();
+
+  } else if (route === "kanji/radical") {
+
+    renderKanjiRulesSubpage2View();
+
+  } else if (route === "kanji/kanji-names") {
+
+    renderKanjiRulesSubpage3View();
+
+  } else if (route === "self-study/anki") {
+
+    renderAnkiView();
+
+  } else if (route === "self-study/immersion") {
+
+    renderImmersionView();
+
+  } else if (route === "self-study/ai") {
+
+    renderSelfStudyAIView();
+
+  } else if (route === "roadmap") {
+
+    renderRoadmapView();
+
+  } else if (route === "culture" || route.startsWith("culture/") || route === "blog" || route.startsWith("blog/")) {
+
+    handleBlogCultureRoute(route);
+
+  } else if (route === "resources") {
+
+    renderResourcesView();
+
+  } else if (route === "about") {
+
+    renderAboutView();
+
+  } else if (route === "admin") {
+
+    renderAdminView();
+
+  } else if (route.startsWith("new-post")) {
+
+    renderPostEditorView();
+
+  } else if (route === "self-study") {
+
+    renderSelfStudyView();
+
+  } else if (route === "privacy-policy") {
+
+    renderPrivacyPolicyView();
+
+  } else if (route === "terms") {
+
+    renderTermsView();
+
+  } else {
+
+    renderNotFoundView(); // 404
+
+  }
+}
+
 function initRouter() {
+
+  new MutationObserver(localizeLinks).observe(document.getElementById("app-view"), { childList: true, subtree: true });
+
+  const appView = document.getElementById("app-view");
+  let firstRender = true;
 
   const handleRoute = () => {
 
-    const path = window.location.pathname.replace(/\/$/, '') || '/';
-
-    const route = path === '/' ? 'home' : path.replace('/', '');
+    const route = routeFromPath(window.location.pathname);
 
 
 
@@ -1212,105 +1196,13 @@ function initRouter() {
 
 
 
-    if (route === "introduction/jlpt") {
-
-      renderJLPTInfoView();
-
-    } else if (route === "introduction") {
-
-      renderIntroductionView();
-
-    } else if (route === "home") {
-
-      renderIntroView();
-
-    } else if (route === "kana") {
-
-      renderKanaView();
-
-    } else if (route === "kana/long-vowel") {
-
-      renderKanaSubpage1View();
-
-    } else if (route === "kana/tenten-maru") {
-
-      renderKanaSubpage2View();
-
-    } else if (route === "kana/small-characters") {
-
-      renderKanaSubpage3View();
-
-    } else if (route === "kanji-rules") {
-
-      renderKanjiRulesView();
-
-    } else if (route === "kanji/stroke-order") {
-
-      renderKanjiRulesSubpage1View();
-
-    } else if (route === "kanji/radical") {
-
-      renderKanjiRulesSubpage2View();
-
-    } else if (route === "kanji/kanji-names") {
-
-      renderKanjiRulesSubpage3View();
-
-    } else if (route === "self-study/anki") {
-
-      renderAnkiView();
-
-    } else if (route === "self-study/immersion") {
-
-      renderImmersionView();
-
-    } else if (route === "self-study/ai") {
-
-      renderSelfStudyAIView();
-
-    } else if (route === "roadmap") {
-
-      renderRoadmapView();
-
-    } else if (route === "culture" || route.startsWith("culture/") || route === "blog" || route.startsWith("blog/")) {
-
-      handleBlogCultureRoute(route);
-
-    } else if (route === "resources") {
-
-      renderResourcesView();
-
-    } else if (route === "about") {
-
-      renderAboutView();
-
-    } else if (route === "admin") {
-
-      renderAdminView();
-
-    } else if (route.startsWith("new-post")) {
-
-      renderPostEditorView();
-
-    } else if (route === "self-study") {
-
-      renderSelfStudyView();
-
-    } else if (route === "privacy-policy") {
-
-      renderPrivacyPolicyView();
-
-    } else if (route === "terms") {
-
-      renderTermsView();
-
-    } else {
-
-      renderNotFoundView(); // 404
-
-    }
-
+    // The page already arrived with its content, so skip the fade-in the first time
+    appView.classList.toggle("prerendered", firstRender && appView.children.length > 0);
+    firstRender = false;
     updateMeta(route);
+    renderRoute(route);
+    localizeLinks();
+
 
     // Scroll to top of app-body
 
@@ -1331,7 +1223,7 @@ function initRouter() {
 // Play Kanji audio from file, fallback to Web Speech
 window.playKanjiAudio = function(word, reading) {
   // Try to play from file first using reading
-  const audioPath = `Audio/Kanji/${reading}.mp3`;
+  const audioPath = `/Audio/Kanji/${reading}.mp3`;
   const audio = new Audio(audioPath);
   audio.play().catch(() => {
     // Fallback: use Web Speech API with the Japanese word
@@ -1368,7 +1260,7 @@ window.playKanaAudio = function(romaji) {
 
   const folder = TENTEN_MARU_KANA.includes(romaji) ? 'Tenten & Maru' : '';
 
-  const audioPath = folder ? `Audio/Kana Charts/${folder}/${romaji}.mp3` : `Audio/Kana Charts/${romaji}.mp3`;
+  const audioPath = folder ? `/Audio/Kana Charts/${folder}/${romaji}.mp3` : `/Audio/Kana Charts/${romaji}.mp3`;
 
   const audio = new Audio(audioPath);
 
@@ -1404,7 +1296,7 @@ window.playLongVowelAudio = function(filename) {
 
 window.playKanaPronAudio = function(filename) {
 
-  const audioPath = `Audio/Kana Charts/${filename}`;
+  const audioPath = `/Audio/Kana Charts/${filename}`;
 
   const audio = new Audio(audioPath);
 
@@ -1438,7 +1330,7 @@ window.playPitchAccent = function(audioPath) {
 
 window.playYouonSokuonAudio = function(filename) {
 
-  const audioPath = encodeURI(`Audio/Sokuon & Youon/${filename}`);
+  const audioPath = encodeURI(`/Audio/Sokuon & Youon/${filename}`);
 
   console.log('Trying to play:', audioPath);
 
@@ -2148,7 +2040,7 @@ function renderSelfStudyView() {
 
 
 
-        <div style="margin-top: 24px; display: flex; justify-content: space-between;">
+        <div class="page-nav">
 
           <a href="/kanji/kanji-names" class="btn-cta-secondary">
 
@@ -2842,7 +2734,7 @@ async function handleBlogCultureRoute(route) {
                   <span class="blog-culture-type-badge ${item.type || 'blog'}">${item.type === 'culture' ? t('blogCulture.culture') : t('blogCulture.blog')}</span>
                   ${item.tags && item.tags.length ? `<div class="blog-card-tags">${item.tags.slice(0,3).map(tag => `<span class="blog-tag">${tag}</span>`).join('')}</div>` : ''}
                 </div>
-                <h3>${(item.title || {})[lang] || item.title_en || ''}</h3>
+                <h3><a href="/${item.type || 'blog'}/${item.slug}">${(item.title || {})[lang] || item.title_en || ''}</a></h3>
                 <p>${(item.excerpt || {})[lang] || (item.description || {})[lang] || item.excerpt_en || ''}</p>
                 <div class="blog-card-footer">
                   ${item.publishDate ? `<span class="blog-card-date">${new Date(item.publishDate).toLocaleDateString(lang === 'my' ? 'ms-MY' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</span>` : ''}
@@ -2858,7 +2750,8 @@ async function handleBlogCultureRoute(route) {
 
     // Bind card clicks with proper routing
       document.querySelectorAll('.blog-culture-card').forEach(card => {
-        card.addEventListener('click', () => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('a')) return;
           const slug = card.dataset.slug;
           const type = card.dataset.type;
           navigateTo(`/${type}/${slug}`);
@@ -3268,46 +3161,10 @@ async function renderBlogArticleView(slug) {
 
 
   // Enhanced markdown rendering
-  const rawContent = post.content ? post.content[lang] : post.description ? post.description[lang] : '';
-  const content = rawContent || '';
-
-  const escapeHtml = (text) => {
-    const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-    return text.replace(/[&<>"']/g, c => map[c]);
-  };
-
-  const renderInline = (text) => {
-    return escapeHtml(text)
-      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-      .replace(/\*(.+?)\*/g, '<em>$1</em>')
-      .replace(/`(.+?)`/g, '<code>$1</code>')
-      .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
-  };
-
-  const paragraphs = content.split('\n\n').map(block => {
-    const trimmed = block.trim();
-
-    if (!trimmed) return '';
-
-    if (trimmed.startsWith('# ')) return `<h1>${renderInline(trimmed.slice(2))}</h1>`;
-    if (trimmed.startsWith('## ')) return `<h2>${renderInline(trimmed.slice(3))}</h2>`;
-    if (trimmed.startsWith('### ')) return `<h3>${renderInline(trimmed.slice(4))}</h3>`;
-    if (trimmed.startsWith('| ')) return trimmed; // Table - keep as raw HTML
-    if (trimmed.startsWith('> ')) return `<blockquote><p>${renderInline(trimmed.slice(2))}</p></blockquote>`;
-    if (trimmed.startsWith('---') || trimmed === '---') return '<hr>';
-    if (/^[-*] /.test(trimmed)) {
-      const items = trimmed.split('\n').filter(l => /^[-*] /.test(l.trim()));
-      return `<ul>${items.map(item => `<li>${renderInline(item.replace(/^[-*] /, ''))}</li>`).join('')}</ul>`;
-    }
-    if (/^\d+\. /.test(trimmed)) {
-      const items = trimmed.split('\n').filter(l => /^\d+\. /.test(l.trim()));
-      return `<ol>${items.map(item => `<li>${renderInline(item.replace(/^\d+\. /, ''))}</li>`).join('')}</ol>`;
-    }
-
-    return `<p>${renderInline(trimmed)}</p>`;
-  }).join('');
-
-
+const pick = field => (field && typeof field === "object" ? field[lang] || field.en || field.my : field) || "";
+  const title = pick(post.title) || post.title_en || "";
+  updateMeta(`blog/${post.slug}`, { title, excerpt: pick(post.excerpt), author: post.author, publishDate: post.publishDate, updatedAt: post.updated_at });
+  const paragraphs = renderMarkdown(pick(post.content) || pick(post.description));
 
   appView.innerHTML = `
 
@@ -3335,7 +3192,7 @@ async function renderBlogArticleView(slug) {
 
         </div>
 
-        <h1 class="article-title">${(post.title || {})[lang] || post.title_en || ''}</h1>
+        <h1 class="article-title">${title}</h1>
 
         ${post.tags && post.tags.length ? `<div class="article-tags">${post.tags.map(tag => `<span class="blog-tag">${tag}</span>`).join('')}</div>` : ''}
 
@@ -3606,7 +3463,7 @@ function renderResourcesView() {
 
       </div>
 
-      <div style="margin-top: 24px; display: flex; justify-content: space-between;">
+      <div class="page-nav">
 
         <a href="/self-study/ai" class="btn-cta-secondary">
 
@@ -4434,7 +4291,7 @@ function renderIntroductionView() {
 
                   <div class="pitch-visual">
 
-                    <div class="pitch-example" onclick="playPitchAccent('Audio/はし_chopstick.mp3')">
+                    <div class="pitch-example" onclick="playPitchAccent('/Audio/はし_chopstick.mp3')">
 
                       <span class="pitch-word">はし (hashi)</span>
 
@@ -4452,7 +4309,7 @@ function renderIntroductionView() {
 
                     </div>
 
-                    <div class="pitch-example" onclick="playPitchAccent('Audio/はし_bridge.mp3')">
+                    <div class="pitch-example" onclick="playPitchAccent('/Audio/はし_bridge.mp3')">
 
                       <span class="pitch-word">はし (hashi)</span>
 
@@ -4524,7 +4381,7 @@ function renderIntroductionView() {
 
     moraBtn.addEventListener("click", () => {
 
-      const audio = new Audio("Audio/pronunciation_tomodachi_mora.mp3");
+      const audio = new Audio("/Audio/pronunciation_tomodachi_mora.mp3");
 
       audio.play().catch(() => {
         playPronunciation("ともだち");
@@ -4796,7 +4653,7 @@ function renderKanaView() {
 
 
 
-      <div style="margin-top: 24px; display: flex; justify-content: space-between;">
+      <div class="page-nav">
 
         <a href="/introduction" class="btn-cta-secondary">
 
@@ -5016,7 +4873,7 @@ function renderKanjiRulesView() {
 
   const radicalsHTML = radicals.map(r => `
 
-    <div class="level-card n5" style="display: flex; align-items: center; justify-content: space-between; text-align: center; padding: 12px;">
+    <div class="level-card n5 radical-card" style="display: flex; align-items: center; justify-content: space-between; text-align: center; padding: 12px;">
 
       <div style="flex: 1;">
 
@@ -5136,7 +4993,7 @@ function renderKanjiRulesView() {
 
             <div class="level-card n5" style="margin-top: 8px; padding: 20px;">
 
-              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: center;">
+              <div class="word-trio">
 
                 <div class="audio-word" data-word="雨" data-reading="ame" style="border: 1px solid var(--primary); border-radius: 8px; padding: 16px 12px; cursor: pointer;">
 
@@ -5180,7 +5037,7 @@ function renderKanjiRulesView() {
 
             <div class="level-card n5" style="margin-top: 8px; padding: 20px;">
 
-              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: center;">
+              <div class="word-trio">
 
                 <div class="audio-word" data-word="梅雨" data-reading="tsuyu" style="border: 1px solid var(--primary); border-radius: 8px; padding: 16px 12px; cursor: pointer;">
 
@@ -5280,7 +5137,7 @@ function renderKanjiRulesView() {
 
           </div>
 
-          <div class="levels-grid" style="grid-template-columns: repeat(3, 1fr); gap: 16px;">
+          <div class="levels-grid levels-grid-text" style="grid-template-columns: repeat(3, 1fr); gap: 16px;">
 
             <div class="level-card n5" style="padding: 24px 20px 20px 20px; text-align: center;">
 
@@ -5362,7 +5219,7 @@ function renderKanjiRulesView() {
 
           </div>
 
-          <div class="levels-grid" style="grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 16px;">
+          <div class="levels-grid levels-grid-text" style="grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 16px;">
 
             <div class="level-card n5" style="padding: 24px 20px 20px 20px; text-align: center;">
 
@@ -5478,7 +5335,7 @@ function renderKanjiRulesView() {
 
 
 
-        <div style="margin-top: 24px; display: flex; justify-content: space-between;">
+        <div class="page-nav">
 
           <a href="/kana/small-characters" class="btn-cta-secondary">
 
@@ -5556,7 +5413,7 @@ function renderKanaSubpage1View() {
 
           <h2><i data-lucide="pen-tool"></i> ${t('longVowel.hiraganaTitle')}</h2>
 
-          <div class="levels-grid" style="grid-template-columns: repeat(2, 1fr);">
+          <div class="levels-grid levels-grid-text" style="grid-template-columns: repeat(2, 1fr);">
 
             <div class="level-card n5">
 
@@ -5840,7 +5697,7 @@ function renderKanaSubpage1View() {
 
 
 
-        <div style="margin-top: 24px; display: flex; justify-content: space-between;">
+        <div class="page-nav">
 
           <a href="/kana" class="btn-cta-secondary">
 
@@ -6452,7 +6309,7 @@ function renderKanaSubpage2View() {
 
 
 
-        <div style="margin-top: 24px; display: flex; justify-content: space-between;">
+        <div class="page-nav">
 
           <a href="/kana/long-vowel" class="btn-cta-secondary">
 
@@ -7465,7 +7322,7 @@ function renderKanaSubpage3View() {
 
 
 
-        <div style="margin-top: 24px; display: flex; justify-content: space-between;">
+        <div class="page-nav">
 
           <a href="/kana/tenten-maru" class="btn-cta-secondary">
 
@@ -7653,7 +7510,7 @@ function renderKanjiRulesSubpage2View() {
 
   const radicalsHTML = radicals.map(r => `
 
-    <div class="level-card n5" style="display: flex; align-items: center; justify-content: space-between; text-align: center; padding: 12px;">
+    <div class="level-card n5 radical-card" style="display: flex; align-items: center; justify-content: space-between; text-align: center; padding: 12px;">
 
       <div style="flex: 1;">
 
@@ -7713,7 +7570,7 @@ function renderKanjiRulesSubpage2View() {
 
   const squishedHTML = squishedKanji.map(s => `
 
-    <div class="level-card n5" style="display: flex; align-items: center; justify-content: space-between; text-align: center; padding: 12px;">
+    <div class="level-card n5 radical-card" style="display: flex; align-items: center; justify-content: space-between; text-align: center; padding: 12px;">
 
       <div style="flex: 1;">
 
@@ -7907,7 +7764,7 @@ function renderKanjiRulesSubpage2View() {
 
 
 
-        <div style="margin-top: 24px; display: flex; justify-content: space-between;">
+        <div class="page-nav">
 
           <a href="/kanji-rules" class="btn-cta-secondary">
 
@@ -8073,7 +7930,7 @@ function renderKanjiRulesSubpage1View() {
 
         </div>
 
-        <div style="margin-top: 24px; display: flex; justify-content: space-between;">
+        <div class="page-nav">
 
           <a href="/kanji/radical" class="btn-cta-secondary">
 
@@ -8179,7 +8036,7 @@ function renderKanjiRulesSubpage3View() {
 
           <h2><i data-lucide="users"></i> ${t('kanjiInNames.kanjiInNamesCommonNamesTitle')}</h2>
 
-          <div class="levels-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 20px;">
+          <div class="levels-grid levels-grid-text" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 20px;">
 
             <div class="level-card n5" style="padding: 20px;">
 
@@ -8247,7 +8104,7 @@ function renderKanjiRulesSubpage3View() {
 
 
 
-        <div style="margin-top: 24px; display: flex; justify-content: space-between;">
+        <div class="page-nav">
 
           <a href="/kanji/stroke-order" class="btn-cta-secondary">
 
@@ -8563,7 +8420,7 @@ function renderAnkiView() {
 
 
 
-        <div style="margin-top: 24px; display: flex; justify-content: space-between;">
+        <div class="page-nav">
 
           <a href="/self-study" class="btn-cta-secondary">
 
@@ -8865,7 +8722,7 @@ function renderImmersionView() {
 
 
 
-        <div style="margin-top: 24px; display: flex; justify-content: space-between;">
+        <div class="page-nav">
 
           <a href="/self-study/anki" class="btn-cta-secondary">
 
@@ -9062,7 +8919,7 @@ function renderSelfStudyAIView() {
 
         </section>
 
-        <div style="margin-top: 24px; display: flex; justify-content: space-between;">
+        <div class="page-nav">
 
           <a href="/self-study/immersion" class="btn-cta-secondary">
 

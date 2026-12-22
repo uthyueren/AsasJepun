@@ -54,29 +54,53 @@ export async function onRequest(context) {
     return passwordHash === hash;
   }
 
+  // Sessions are signed with the stored password hash, so they cannot be made up,
+  // they expire, and changing the password signs everyone out.
+  const SESSION_SECONDS = 60 * 60 * 24;
+
+  async function sessionKey(secret) {
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+  }
+
+  async function createSession(secret) {
+    const expires = String(Math.floor(Date.now() / 1000) + SESSION_SECONDS);
+    const signature = await crypto.subtle.sign('HMAC', await sessionKey(secret), new TextEncoder().encode(expires));
+    return expires + '.' + [...new Uint8Array(signature)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function isValidSession(token, secret) {
+    const match = /^(\d{1,12})\.([0-9a-f]{64})$/.exec(token || '');
+    if (!match || Number(match[1]) < Date.now() / 1000) return false;
+    const signature = Uint8Array.from(match[2].match(/../g), h => parseInt(h, 16));
+    return crypto.subtle.verify('HMAC', await sessionKey(secret), signature, new TextEncoder().encode(match[1]));
+  }
+
+  // Titles, excerpts and content hold both languages, stored as JSON text
+  const toText = v => (v && typeof v === 'object' ? JSON.stringify(v) : v ?? null);
+
   try {
     const body = await request.json();
     const { action, password, ...data } = body;
 
+    const rows = await d1All('SELECT password_hash FROM admin_users LIMIT 1');
+    const stored = rows[0]?.password_hash;
+    if (!stored) {
+      return json({ error: 'Unauthorized' }, 401);
+    }
+
     // Login action
     if (!action || action === 'login') {
-      const rows = await d1All('SELECT password_hash FROM admin_users LIMIT 1');
-      if (!rows.length) {
-        return json({ error: 'Unauthorized' }, 401);
-      }
-      const stored = rows[0].password_hash;
       const passwordMatch = await verifyPassword(password, stored);
       if (!passwordMatch) {
         return json({ error: 'Unauthorized' }, 401);
       }
       return new Response(JSON.stringify({ success: true }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Set-Cookie': `admin_session=verified; Path=/; HttpOnly; SameSite=Strict` },
+        headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Set-Cookie': `admin_session=${await createSession(stored)}; Path=/; HttpOnly; SameSite=Strict${url.protocol === 'https:' ? '; Secure' : ''}` },
       });
     }
 
     // All other actions require session
-    const session = getSession(request);
-    if (!session) {
+    if (!(await isValidSession(getSession(request), stored))) {
       return json({ error: 'Unauthorized' }, 401);
     }
 
@@ -92,21 +116,29 @@ export async function onRequest(context) {
           title: tryParse(p.title),
           excerpt: tryParse(p.excerpt),
           content: tryParse(p.content),
-          tags: p.tags ? tryParse(p.tags) : []
+          tags: p.tags ? tryParse(p.tags) : [],
+          publishDate: p.publish_date,
+          readingTime: p.reading_time,
+          published: Boolean(p.published),
+          status: p.published ? 'published' : 'draft'
         })) });
       }
       case 'upsert_post': {
         const { postData } = data;
         const now = new Date().toISOString();
+        const publishDate = postData.publishDate || postData.publish_date || now.split('T')[0];
+        const readingTime = postData.readingTime || postData.reading_time || 5;
+        const published = postData.status
+          ? (postData.status === 'published' ? 1 : 0)
+          : (postData.published === undefined || postData.published ? 1 : 0);
         if (postData.id) {
           const result = await env.DB.prepare(
             `UPDATE blog_posts SET slug=?, title=?, excerpt=?, content=?, author=?, tags=?, publish_date=?, reading_time=?, published=?, updated_at=? WHERE id=?`
           ).bind(
-            postData.slug, postData.title, postData.excerpt, postData.content,
+            postData.slug, toText(postData.title), toText(postData.excerpt), toText(postData.content),
             postData.author || 'Admin',
             postData.tags ? JSON.stringify(postData.tags) : null,
-            postData.publish_date, postData.reading_time || 5,
-            postData.published !== undefined ? (postData.published ? 1 : 0) : 1,
+            publishDate, readingTime, published,
             now, postData.id
           ).run();
           return json({ success: true });
@@ -116,12 +148,10 @@ export async function onRequest(context) {
             `INSERT INTO blog_posts (id, slug, title, excerpt, content, author, tags, publish_date, reading_time, published, created_at, updated_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
           ).bind(
-            id, postData.slug, postData.title, postData.excerpt, postData.content,
+            id, postData.slug, toText(postData.title), toText(postData.excerpt), toText(postData.content),
             postData.author || 'Admin',
             postData.tags ? JSON.stringify(postData.tags) : null,
-            postData.publish_date || new Date().toISOString().split('T')[0],
-            postData.reading_time || 5,
-            postData.published !== undefined ? (postData.published ? 1 : 0) : 1,
+            publishDate, readingTime, published,
             now, now
           ).run();
           return json({ success: true, post: { id, ...postData } });

@@ -3942,7 +3942,7 @@ body.hide-furigana ruby rt {
 /* Grammar Cards Grid */
 .grammar-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
     gap: 20px;
 }
 
@@ -4301,7 +4301,7 @@ body.hide-furigana ruby rt {
    ========================================================================== */
 .blog-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
     gap: 24px;
 }
 
@@ -4426,7 +4426,7 @@ body.hide-furigana ruby rt {
 
 .blog-culture-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
     gap: 24px;
 }
 
@@ -6636,8 +6636,6 @@ section.info-content:last-child {
     .jlpt-levels-grid {
         display: flex !important;
         flex-wrap: wrap !important;
-        max-height: calc(3 * 120px);
-        overflow-y: auto;
         gap: 16px;
         padding-bottom: 12px;
         -webkit-overflow-scrolling: touch;
@@ -6924,12 +6922,11 @@ section.info-content:last-child {
 /* ==========================================================================
    MEDIA QUERIES (RESPONSIVE LAYOUTS)
    ========================================================================== */
-@media (max-width: 1024px), (orientation: portrait) {
-    .app-header {
-        padding: 0 24px;
-    }
-
-    .header-nav {
+/* The full menu needs about 1320px; touch screens cannot hover its dropdowns */
+@media (max-width: 1319px), (orientation: portrait), (hover: none) {
+    .header-nav,
+    .lang-dropdown,
+    .kofi-btn {
         display: none;
     }
 
@@ -6937,18 +6934,15 @@ section.info-content:last-child {
         display: flex;
         align-items: center;
         justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        margin-left: 8px;
     }
+}
 
-    .lang-dropdown {
-        display: none;
-    }
-
-    .theme-toggle-btn {
-        display: none;
-    }
-
-    .kofi-btn {
-        display: none;
+@media (max-width: 1024px), (orientation: portrait) {
+    .app-header {
+        padding: 0 24px;
     }
 
     .app-body {
@@ -7079,8 +7073,6 @@ section.info-content:last-child {
 
     .yoon-comparison-wrap {
         flex-wrap: wrap;
-        max-height: calc(3 * 100px);
-        overflow-y: auto;
         padding: 0 16px 16px 16px;
         -webkit-overflow-scrolling: touch;
         justify-content: center;
@@ -7121,8 +7113,6 @@ section.info-content:last-child {
 
     .mora-breakdown {
         flex-wrap: wrap !important;
-        max-height: calc(3 * 90px);
-        overflow-y: auto;
         justify-content: center;
         gap: 8px;
         padding: 0 16px 16px 16px;
@@ -7145,8 +7135,6 @@ section.info-content:last-child {
         display: flex !important;
         flex-wrap: wrap !important;
         gap: 12px;
-        max-height: calc(3 * 90px);
-        overflow-y: auto;
         padding: 0 16px 16px 16px;
         -webkit-overflow-scrolling: touch;
     }
@@ -8566,3 +8554,492 @@ section.info-content:last-child {
     .admin-login-card {
         padding: 32px 24px;
     }
+}
+
+/* ==========================================================================
+   RESPONSIVE REFINEMENTS
+   Kept last so they win over the component styles above.
+   Breakpoints: 1739 compact menu | 768 tablet | 600 large phone | 480 phone | 359 small phone
+   ========================================================================== */
+.page-nav {
+    margin-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.word-trio {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    text-align: center;
+}
+
+.app-body img {
+    max-width: 100%;
+}
+
+.timeline-meta svg,
+.info-section > h2 svg,
+.page-header-icon h1 svg {
+    flex-shrink: 0;
+}
+
+/* dvh keeps the drawer and form clear of mobile browser toolbars */
+.mobile-nav-drawer {
+    width: min(300px, 85vw);
+    height: 100dvh;
+}
+
+.modal-overlay {
+    min-height: 0;
+}
+
+.signup-modal-container {
+    max-height: 90dvh;
+}
+
+.article-content {
+    overflow-wrap: anywhere;
+}
+
+/* Laptops: compact menu so it never runs under the header buttons */
+@media (min-width: 1320px) and (max-width: 1739px) {
+    .app-header {
+        padding: 0 20px;
+    }
+
+    .header-nav {
+        margin-left: 12px;
+        gap: 0;
+    }
+
+    .header-nav > .nav-item,
+    .header-nav > .nav-dropdown > .nav-item {
+        padding: 8px 9px;
+        gap: 4px;
+    }
+
+    .header-nav > .nav-item > svg:first-child,
+    .header-nav > .nav-dropdown > .nav-item > svg:first-child {
+        display: none;
+    }
+
+    .header-right {
+        gap: 8px;
+    }
+
+    .kofi-btn span {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    /* 16px stops iOS zooming the page when a field is focused */
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+
+    .levels-grid {
+        padding: 0;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    /* an odd last card fills its row instead of leaving a hole */
+    .levels-grid > :last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    .small-kana-grid {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
+        padding: 0;
+    }
+
+    .mora-breakdown,
+    .yoon-comparison-wrap,
+    .yoon-grid {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .kana-table {
+        width: 100%;
+        table-layout: fixed;
+        border-spacing: 4px;
+    }
+
+    .kana-cell {
+        min-width: 0;
+        padding: 12px 2px;
+    }
+
+    .pron-comparison-row {
+        overflow-x: visible;
+    }
+
+    .pron-vs {
+        width: auto;
+    }
+
+    .article-content {
+        padding: 24px;
+    }
+
+    .article-content table {
+        display: block;
+        overflow-x: auto;
+        overflow-wrap: normal;
+    }
+
+    .footer-links {
+        gap: 4px;
+    }
+
+    .footer-links a {
+        padding: 10px 5px;
+    }
+}
+
+/* Tablets have room for three across */
+@media (min-width: 601px) and (max-width: 768px) {
+    .home-why-grid {
+        display: grid;
+        overflow: visible;
+        padding-bottom: 0;
+    }
+
+    .levels-grid[style*="repeat(3"],
+    .levels-grid[style*="repeat(5"] {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+
+    .levels-grid[style*="repeat(3"] > :last-child:nth-child(3n),
+    .levels-grid[style*="repeat(5"] > :last-child {
+        grid-column: auto;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+    .levels-grid[style*="repeat(5"] {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 600px) {
+    .app-header {
+        padding: 0 16px;
+    }
+
+    .app-body {
+        padding: 20px 16px;
+    }
+
+    .logo {
+        gap: 8px;
+    }
+
+    .mobile-nav-toggle {
+        margin-left: 0;
+    }
+
+    .header-right {
+        gap: 8px;
+    }
+
+    .join-class-btn {
+        padding: 8px 12px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .page-header h1,
+    .roadmap-intro h1 {
+        font-size: 28px;
+        line-height: 1.25;
+    }
+
+    .info-card,
+    .mora-visual,
+    .kanji-intro-card {
+        padding: 20px 18px;
+    }
+
+    .resource-section {
+        padding: 20px 16px;
+    }
+
+    .resources-container {
+        gap: 24px;
+    }
+
+    .page-nav {
+        gap: 12px;
+    }
+
+    .page-nav > a {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 12px;
+        font-size: 14px;
+        text-align: center;
+        justify-content: center;
+    }
+
+    .page-nav > a:only-child {
+        flex: 0 1 auto;
+        padding: 12px 24px;
+    }
+
+    .jlpt-levels-grid > * {
+        flex: 1 1 100%;
+    }
+
+    /* Kana chart turns on its side: one consonant per row, five vowels across */
+    .kana-chart-wrapper {
+        padding: 12px 8px;
+    }
+
+    .kana-grid-container {
+        max-height: none;
+        overflow: visible;
+        padding: 0;
+    }
+
+    .kana-table {
+        display: grid;
+        grid-auto-flow: column;
+        grid-template-rows: repeat(11, auto);
+        grid-template-columns: 24px repeat(5, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .kana-table thead,
+    .kana-table tbody,
+    .kana-table tr {
+        display: contents;
+    }
+
+    .kana-table .kana-consonant-header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: auto;
+        min-width: 0;
+        padding: 0;
+        border-bottom: 0;
+        border-right: 2px solid var(--primary);
+    }
+
+    .kana-table .kana-cell {
+        display: block;
+        width: auto;
+        padding: 8px 2px;
+        border-radius: var(--border-radius-md);
+    }
+
+    .kana-cell .kana-char {
+        font-size: 22px;
+    }
+
+    .pron-comparison-row {
+        justify-content: center;
+    }
+
+    .pron-kana-box,
+    .pron-wrong-box {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 12px 8px;
+    }
+
+    /* Resource cards: swipe, with the next card peeking in */
+    .resource-nav {
+        display: none;
+    }
+
+    .resource-cards {
+        scroll-snap-type: x proximity;
+    }
+
+    .resource-card {
+        min-width: 0;
+        max-width: none;
+        flex: 0 0 86%;
+        padding: 14px 12px;
+        gap: 12px;
+        scroll-snap-align: start;
+    }
+
+    .resource-card-content {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .resource-card-arrow {
+        display: none;
+    }
+
+    .resource-card:only-child {
+        flex-basis: 100%;
+    }
+
+    /* Roadmap */
+    .timeline-container {
+        padding-left: 48px;
+        padding-right: 0;
+    }
+
+    .timeline-meta {
+        flex-wrap: wrap;
+        gap: 6px 16px;
+    }
+
+    /* Class signup */
+    .modal-container {
+        width: calc(100% - 24px);
+        padding: 20px 16px;
+    }
+
+    .signup-modal-body {
+        padding: 24px 0 0;
+    }
+
+    .class-info-includes,
+    .class-info-pricing {
+        padding: 12px 0;
+    }
+
+    .pricing-cards,
+    .form-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .form-step-indicator {
+        padding: 0;
+    }
+
+    .article-content {
+        padding: 20px 16px;
+    }
+
+    .prompt-header,
+    .content-toolbar {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}
+
+@media (max-width: 480px) {
+    /* Cards holding sentences or comparisons need the full width */
+    .levels-grid-text,
+    .principles-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .writing-examples {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .writing-example-item {
+        padding: 16px 6px;
+    }
+
+    .small-kana-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 8px;
+    }
+
+    .small-kana-grid > * {
+        padding: 14px 6px !important;
+    }
+
+    .small-kana-grid > * > :first-child {
+        font-size: 26px !important;
+        white-space: nowrap;
+    }
+
+    .format-item {
+        padding: 16px 12px;
+    }
+
+    .format-item .level-card {
+        padding: 16px 10px !important;
+    }
+
+    .long-vowel-compare {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: stretch;
+    }
+
+    .long-vowel-box {
+        min-width: 0;
+        padding: 10px 6px;
+        text-align: center;
+    }
+
+    .long-vowel-vs {
+        width: auto;
+        align-self: center;
+    }
+
+    .word-trio {
+        gap: 8px;
+    }
+
+    .word-trio .audio-word {
+        padding: 12px 2px !important;
+    }
+
+    .word-trio .audio-word > :first-child {
+        font-size: 22px !important;
+        white-space: nowrap;
+    }
+
+    .radical-card {
+        padding: 12px 6px !important;
+    }
+
+    .radical-card > :nth-child(2) {
+        padding: 0 4px !important;
+        font-size: 18px !important;
+    }
+
+    .radical-card > :not(:nth-child(2)) {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .hero-actions,
+    .hero-actions a {
+        width: 100%;
+    }
+}
+
+/* Smallest phones: the icon stands in for the full logo so the menu stays tappable */
+@media (max-width: 359px) {
+    .app-header .header-left > .logo .logo-text {
+        display: none;
+    }
+}
+
+/* Content that came with the page should not fade in again */
+.prerendered .fade-in {
+    animation: none;
+}
+
+.blog-culture-card h3 a {
+    color: inherit;
+    text-decoration: none;
+}

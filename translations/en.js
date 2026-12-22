@@ -297,7 +297,7 @@ export const translations = {
     }
   },
   "kana": {
-    "title": "Kana Charts",
+    "title": "Hiragana & Katakana Charts",
     "subtitle": "Interactive Hiragana & Katakana reference with audio pronunciation",
     "hiragana": "Hiragana",
     "katakana": "Katakana",

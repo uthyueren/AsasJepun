@@ -310,7 +310,7 @@ export const translations = {
 
   // 7. kana
   "kana": {
-    "title": "Jadual Kana",
+    "title": "Carta Hiragana & Katakana",
     "subtitle": "Rujukan interaktif Hiragana & Katakana dengan sebutan audio",
     "hiragana": "Hiragana",
     "katakana": "Katakana",

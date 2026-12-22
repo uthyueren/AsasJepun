@@ -16,3 +16,5 @@ kanji_fixed.js
 grammar.js
 _archive
 asasjepun-analytics-*.json
+.wrangler
+_worker.bundle

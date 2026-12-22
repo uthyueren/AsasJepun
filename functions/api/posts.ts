@@ -1,6 +1,8 @@
 // functions/api/posts.ts
 // Cloudflare Pages Function — handles /api/posts routes
 
+import { normalizePost } from '../../server/blog.mjs';
+
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -30,7 +32,7 @@ export async function onRequest(context) {
     // GET /api/posts — all published posts
     if (url.pathname === '/api/posts' && request.method === 'GET') {
       const posts = await d1All('SELECT * FROM blog_posts WHERE published=1 ORDER BY created_at DESC');
-      return json({ posts: posts.map(p => ({ ...p, tags: p.tags ? JSON.parse(p.tags) : [] })) });
+      return json({ posts: posts.map(normalizePost) });
     }
 
     // GET /api/posts/:slug — single post
